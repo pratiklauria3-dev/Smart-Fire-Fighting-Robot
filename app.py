@@ -1,5 +1,7 @@
 import os
 import time
+import threading
+import requests
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify, Response
 
@@ -8,6 +10,10 @@ app = Flask(__name__)
 # Folder where fire detection snapshots are saved
 SNAPSHOT_DIR = os.path.join("static", "snapshots")
 os.makedirs(SNAPSHOT_DIR, exist_ok=True)
+
+# Read Telegram credentials securely from Render Environment Variables
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 
 # Latest sensor telemetry in memory
 latest_data = {
@@ -22,9 +28,40 @@ latest_data = {
 # Stores the latest JPEG frame pushed by ESP32-CAM
 latest_frame = None
 last_snapshot_time = 0
+last_telegram_time = 0
+
+def send_telegram_alert(frame_bytes, sensor_snapshot):
+    """Sends a private Telegram fire alert (with camera photo if available)."""
+    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+        print("[TELEGRAM] Skipped: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set.")
+        return
+
+    caption = (
+        f"🚨 CRITICAL FIRE ALERT!\n"
+        f"• Temp: {sensor_snapshot.get('temperature')}°C | Humidity: {sensor_snapshot.get('humidity')}%\n"
+        f"• Gas/Smoke: {sensor_snapshot.get('gas')} PPM\n"
+        f"• Obstacle Distance: {sensor_snapshot.get('distance')} cm\n"
+        f"• Time: {sensor_snapshot.get('last_updated')}\n"
+        f"🔗 Live Dashboard: https://smart-fire-fighting-robot.onrender.com/"
+    )
+
+    try:
+        if frame_bytes:
+            url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendPhoto"
+            files = {"photo": ("fire_alert.jpg", frame_bytes, "image/jpeg")}
+            data = {"chat_id": TELEGRAM_CHAT_ID, "caption": caption}
+            res = requests.post(url, data=data, files=files, timeout=15)
+        else:
+            url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+            data = {"chat_id": TELEGRAM_CHAT_ID, "text": caption}
+            res = requests.post(url, data=data, timeout=15)
+
+        print(f"[TELEGRAM] Alert response: {res.status_code}")
+    except Exception as e:
+        print(f"[TELEGRAM] Failed to send alert: {e}")
 
 def save_fire_snapshot():
-    """Saves the latest received camera JPEG frame when fire is detected."""
+    """Saves the latest camera JPEG frame when fire is detected."""
     global last_snapshot_time, latest_frame
     current_time = time.time()
 
@@ -70,7 +107,7 @@ def video_feed():
 @app.route("/update_sensors", methods=["POST"])
 def update_sensors():
     """Endpoint where Raspberry Pi Pico W sends sensor JSON data."""
-    global latest_data
+    global latest_data, last_telegram_time
     data = request.get_json(silent=True)
 
     if data:
@@ -83,6 +120,16 @@ def update_sensors():
 
         if latest_data["flame"]:
             save_fire_snapshot()
+
+            # 15-second cooldown between Telegram notifications
+            current_time = time.time()
+            if current_time - last_telegram_time >= 15:
+                last_telegram_time = current_time
+                threading.Thread(
+                    target=send_telegram_alert,
+                    args=(latest_frame, dict(latest_data)),
+                    daemon=True
+                ).start()
 
         return jsonify({"status": "success"}), 200
     return jsonify({"status": "invalid data"}), 400
