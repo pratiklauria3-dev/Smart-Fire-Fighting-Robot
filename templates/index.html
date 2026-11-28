@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fire Fighting Rover // Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #060b14;
+            --card-bg: rgba(15, 23, 42, 0.75);
+            --card-border: rgba(56, 189, 248, 0.18);
+            --accent-cyan: #38bdf8;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 35%),
+                radial-gradient(circle at 85% 85%, rgba(239, 68, 68, 0.06), transparent 35%),
+                linear-gradient(rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #ef4444, #f97316);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .brand h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #f8fafc, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .audio-btn {
+            cursor: pointer;
+            color: var(--accent-amber);
+            border-color: rgba(245, 158, 11, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .audio-btn.armed {
+            color: var(--accent-green);
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .alert-banner {
+            display: none;
+            background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b);
+            border: 1px solid #f87171;
+            color: white;
+            text-align: center;
+            padding: 16px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-radius: 14px;
+            margin-bottom: 24px;
+            box-shadow: 0 0 25px rgba(220, 38, 38, 0.6);
+            animation: alarmPulse 1s infinite alternate;
+        }
+
+        @keyframes alarmPulse {
+            from { transform: scale(1); box-shadow: 0 0 15px rgba(220, 38, 38, 0.5); }
+            to { transform: scale(1.005); box-shadow: 0 0 30px rgba(239, 68, 68, 0.9); }
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .camera-viewport {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            background: #020617;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .camera-viewport img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            z-index: 1;
+        }
+
+        .camera-offline-msg {
+            position: absolute;
+            text-align: center;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            padding: 20px;
+            z-index: 0;
+        }
+
+        .hud-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(2, 6, 23, 0.75);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #f87171;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 2;
+        }
+
+        .hud-crosshair {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .sensors-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .sensor-card {
+            background: rgba(2, 6, 23, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .sensor-card:hover {
+            border-color: rgba(56, 189, 248, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .sensor-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .sensor-name {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .sensor-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-cyan);
+        }
+
+        .sensor-reading {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.85rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(148, 163, 184, 0.15);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-cyan);
+            border-radius: 999px;
+            transition: width 0.5s ease, background-color 0.3s ease;
+        }
+
+        .flame-card-safe {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: linear-gradient(145deg, rgba(2, 6, 23, 0.8), rgba(16, 185, 129, 0.08));
+        }
+        .flame-card-safe .sensor-reading { color: var(--accent-green); }
+
+        .flame-card-danger {
+            border-color: rgba(239, 68, 68, 0.8);
+            background: linear-gradient(145deg, rgba(69, 10, 10, 0.85), rgba(239, 68, 68, 0.2));
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+        .flame-card-danger .sensor-reading { color: #fca5a5; }
+
+        .snapshots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .snap-card {
+            background: rgba(2, 6, 23, 0.8);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .snap-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .snap-card img {
+            width: 100%;
+            height: 145px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .snap-meta {
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .snap-badge {
+            color: #f87171;
+            font-weight: 700;
+        }
+
+        @media (max-width: 920px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon">🚒</div>
+            <div>
+                <h1>FIRE FIGHTING ROVER</h1>
+                <p>PICO-W SENSOR ARRAY // LIVE OPTICAL FEED</p>
+            </div>
+        </div>
+        <div class="header-status">
+            <button id="audio-toggle" class="pill audio-btn" onclick="toggleAudio()">
+                🔇 CLICK TO ENABLE ALARM
+            </button>
+            <div class="pill">
+                <span class="dot"></span>
+                <span>LINK ACTIVE</span>
+            </div>
+            <div class="pill">
+                <span>SYNC: <strong id="last-updated" style="color: #38bdf8;">--:--:--</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <div id="fire-alert" class="alert-banner">
+        ⚠️ CRITICAL HAZARD: IR FLAME DETECTED — AUTOMATIC SNAPSHOT LOGGED ⚠️
+    </div>
+
+    <div class="main-grid">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">📹 Optical Surveillance Feed</div>
+                <span class="sensor-tag">MJPEG STREAM</span>
+            </div>
+            <div class="camera-viewport">
+                <div class="hud-badge"><span class="dot" style="background:#ef4444; box-shadow:0 0 8px #ef4444;"></span> ROVER CAM-01</div>
+                <div class="hud-crosshair"></div>
+                <div class="camera-offline-msg">
+                    <div style="font-size: 2rem; margin-bottom: 8px;">📡</div>
+                    <strong>AWAITING ESP32-CAM FRAMES</strong><br>
+                    <span style="font-size: 0.75rem; color: #64748b;">Stream activates automatically when rover connects</span>
+                </div>
+                <img id="live-cam" src="{{ camera_url }}" alt="" onerror="this.style.display='none';">
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">📊 Live Sensor Array</div>
+                <span class="sensor-tag">1000ms POLL</span>
+            </div>
+            <div class="sensors-grid">
+                <div class="sensor-card flame-card-safe" id="flame-card">
+                    <div class="sensor-top">
+                        <span class="sensor-name">IR Flame Sensor</span>
+                        <span class="sensor-tag">DIGITAL</span>
+                    </div>
+                    <div class="sensor-reading" id="val-flame">CLEAR</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="flame-sub">No thermal IR spike</div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-top">
+                        <span class="sensor-name">MQ Gas / Smoke</span>
+                        <span class="sensor-tag">PPM</span>
+                    </div>
+                    <div class="sensor-reading"><span id="val-gas">0</span></div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="bar-gas"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-top">
+                        <span class="sensor-name">Temperature (DHT11)</span>
+                        <span class="sensor-tag">°C</span>
+                    </div>
+                    <div class="sensor-reading"><span id="val-temp">0.0</span>°</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="bar-temp"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card">
+                    <div class="sensor-top">
+                        <span class="sensor-name">Humidity (DHT11)</span>
+                        <span class="sensor-tag">% RH</span>
+                    </div>
+                    <div class="sensor-reading"><span id="val-hum">0.0</span>%</div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="bar-hum" style="background: #38bdf8;"></div>
+                    </div>
+                </div>
+
+                <div class="sensor-card" style="grid-column: span 2;">
+                    <div class="sensor-top">
+                        <span class="sensor-name">Ultrasonic Forward Obstacle Distance (HC-SR04)</span>
+                        <span class="sensor-tag" id="dist-status">PATH CLEAR</span>
+                    </div>
+                    <div class="sensor-reading"><span id="val-dist">0.0</span> <span style="font-size: 1rem; color: var(--text-muted);">cm</span></div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="bar-dist"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-title">📸 Captured Fire Incident Evidence</div>
+            <span class="sensor-tag" id="snap-count">0 INCIDENTS</span>
+        </div>
+        <div class="snapshots-grid" id="snapshots-container">
+            <p style="color: #64748b; font-size: 0.9rem;">No fire incidents recorded yet. Automatic capture armed.</p>
+        </div>
+    </div>
+
+    <script>
+        let audioCtx = null;
+        let audioEnabled = false;
+
+        function toggleAudio() {
+            const btn = document.getElementById('audio-toggle');
+            if (!audioEnabled) {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                audioEnabled = true;
+                btn.innerText = "🔊 ALARM ARMED";
+                btn.classList.add("armed");
+                playChirp(660, 0.12);
+            } else {
+                audioEnabled = false;
+                btn.innerText = "🔇 ALARM MUTED";
+                btn.classList.remove("armed");
+            }
+        }
+
+        function playChirp(freq, duration) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playFireSiren() {
+            if (!audioEnabled || !audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.linearRampToValueAtTime(580, now + 0.35);
+            osc.frequency.linearRampToValueAtTime(880, now + 0.7);
+
+            gain.gain.setValueAtTime(0.25, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.75);
+        }
+
+        async function fetchTelemetry() {
+            try {
+                const response = await fetch('/get_data');
+                const data = await response.json();
+                const s = data.sensors;
+
+                document.getElementById('val-temp').innerText = s.temperature;
+                document.getElementById('val-hum').innerText = s.humidity;
+                document.getElementById('val-gas').innerText = s.gas;
+                document.getElementById('val-dist').innerText = s.distance;
+                document.getElementById('last-updated').innerText = s.last_updated;
+
+                const gasPct = Math.min(100, Math.max(0, (s.gas / 1000) * 100));
+                const barGas = document.getElementById('bar-gas');
+                barGas.style.width = gasPct + '%';
+                barGas.style.backgroundColor = s.gas > 600 ? '#ef4444' : (s.gas > 300 ? '#f59e0b' : '#10b981');
+
+                const tempPct = Math.min(100, Math.max(0, (s.temperature / 80) * 100));
+                const barTemp = document.getElementById('bar-temp');
+                barTemp.style.width = tempPct + '%';
+                barTemp.style.backgroundColor = s.temperature > 45 ? '#ef4444' : (s.temperature > 35 ? '#f59e0b' : '#10b981');
+
+                document.getElementById('bar-hum').style.width = Math.min(100, Math.max(0, s.humidity)) + '%';
+
+                const distPct = Math.min(100, Math.max(0, (s.distance / 200) * 100));
+                const barDist = document.getElementById('bar-dist');
+                const distStatus = document.getElementById('dist-status');
+                barDist.style.width = distPct + '%';
+                if (s.distance > 0 && s.distance < 20) {
+                    barDist.style.backgroundColor = '#ef4444';
+                    distStatus.innerText = 'OBSTACLE CLOSE';
+                    distStatus.style.color = '#f87171';
+                } else {
+                    barDist.style.backgroundColor = '#10b981';
+                    distStatus.innerText = 'PATH CLEAR';
+                    distStatus.style.color = '#38bdf8';
+                }
+
+                const flameCard = document.getElementById('flame-card');
+                const flameText = document.getElementById('val-flame');
+                const flameSub = document.getElementById('flame-sub');
+                const alertBanner = document.getElementById('fire-alert');
+
+                if (s.flame) {
+                    flameText.innerText = "FIRE DETECTED";
+                    flameSub.innerText = "IR threshold breached!";
+                    flameCard.className = "sensor-card flame-card-danger";
+                    alertBanner.style.display = "block";
+                    playFireSiren();
+                } else {
+                    flameText.innerText = "CLEAR";
+                    flameSub.innerText = "No thermal IR spike";
+                    flameCard.className = "sensor-card flame-card-safe";
+                    alertBanner.style.display = "none";
+                }
+
+                const snapContainer = document.getElementById('snapshots-container');
+                document.getElementById('snap-count').innerText = `${data.snapshots.length} INCIDENT${data.snapshots.length === 1 ? '' : 'S'}`;
+
+                if (data.snapshots.length > 0) {
+                    snapContainer.innerHTML = data.snapshots.map(url => {
+                        const filename = url.split('/').pop();
+                        return `
+                            <div class="snap-card">
+                                <a href="${url}" target="_blank"><img src="${url}" alt="Fire Snapshot"></a>
+                                <div class="snap-meta">
+                                    <span class="snap-badge">● FIRE LOG</span>
+                                    <span>${filename.replace('fire_', '').replace('.jpg', '')}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (err) {
+                console.error("Telemetry fetch error:", err);
+            }
+        }
+
+        setInterval(fetchTelemetry, 1000);
+        fetchTelemetry();
+    </script>
+
+</body>
+</html>
