@@ -28,10 +28,10 @@ latest_data = {
 # Stores the latest JPEG frame pushed by ESP32-CAM
 latest_frame = None
 last_snapshot_time = 0
-last_telegram_time = 0
+alert_sent_for_current_fire = False  # Ensures only ONE Telegram alert per fire event
 
 def send_telegram_alert(frame_bytes, sensor_snapshot):
-    """Sends a private Telegram fire alert (with camera photo if available)."""
+    """Sends a single private Telegram fire alert (with camera photo if available)."""
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
         print("[TELEGRAM] Skipped: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set.")
         return
@@ -65,7 +65,7 @@ def save_fire_snapshot():
     global last_snapshot_time, latest_frame
     current_time = time.time()
 
-    # 5-second cooldown between automatic snapshots
+    # 5-second cooldown between automatic dashboard snapshots
     if latest_frame is None or (current_time - last_snapshot_time < 5):
         return
 
@@ -107,7 +107,7 @@ def video_feed():
 @app.route("/update_sensors", methods=["POST"])
 def update_sensors():
     """Endpoint where Raspberry Pi Pico W sends sensor JSON data."""
-    global latest_data, last_telegram_time
+    global latest_data, alert_sent_for_current_fire
     data = request.get_json(silent=True)
 
     if data:
@@ -121,15 +121,17 @@ def update_sensors():
         if latest_data["flame"]:
             save_fire_snapshot()
 
-            # 15-second cooldown between Telegram notifications
-            current_time = time.time()
-            if current_time - last_telegram_time >= 15:
-                last_telegram_time = current_time
+            # Send Telegram notification ONLY ONCE until the fire is cleared
+            if not alert_sent_for_current_fire:
+                alert_sent_for_current_fire = True
                 threading.Thread(
                     target=send_telegram_alert,
                     args=(latest_frame, dict(latest_data)),
                     daemon=True
                 ).start()
+        else:
+            # Reset flag once flame is extinguished so future fires alert again
+            alert_sent_for_current_fire = False
 
         return jsonify({"status": "success"}), 200
     return jsonify({"status": "invalid data"}), 400
