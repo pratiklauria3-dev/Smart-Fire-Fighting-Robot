@@ -3,158 +3,260 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fire Fighting Rover Command Center</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <title>PYRO-1 // Autonomous Fire Rover Telemetry</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <style>
         :root {
-            /* Metallic & Deep Command Slate Palette */
-            --bg-base: #10141f;
-            --bg-gradient: radial-gradient(circle at 50% 10%, #1c2438 0%, #10141f 85%);
-            --glass-card: rgba(22, 29, 47, 0.7);
-            --glass-card-hover: rgba(26, 35, 56, 0.85);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --accent-glow: rgba(0, 198, 255, 0.15);
-            --danger-pulse: rgba(239, 68, 68, 0.5);
-
-            --accent-orange: #ff643d;
-            --accent-blue: #00a2ff;
-            --accent-green: #10b981;
-            --text-primary: #e5e9f0;
-            --text-secondary: #8a96ab;
+            --bg-canvas: #f3f6fb;
+            --grid-line: rgba(15, 23, 42, 0.045);
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --ink-main: #0f172a;
+            --ink-muted: #64748b;
+            --border-subtle: #e2e8f0;
+            --flame-primary: #ff4d2d;
+            --flame-gradient: linear-gradient(135deg, #ff4d2d 0%, #ff8533 100%);
+            --safe-emerald: #059669;
+            --safe-bg: #ecfdf5;
+            --cobalt: #2563eb;
+            --amber: #d97706;
+            --shadow-card: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
         }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            background: var(--bg-gradient);
-            color: var(--text-primary);
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Inter', sans-serif;
+            color: var(--ink-main);
+            background-color: var(--bg-canvas);
+            background-image:
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 28px 28px;
             min-height: 100vh;
-            overflow-x: hidden;
-            letter-spacing: -0.15px;
+            transition: background-color 0.4s ease;
         }
 
-        /* Glassmorphism Header Bar */
-        .header-bar {
-            background: rgba(22, 29, 47, 0.65);
-            border-bottom: 1px solid var(--glass-border);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            padding: 1.1rem 2.2rem;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.25);
+        body.hazard-mode {
+            background-color: #fff1f2;
         }
 
-        .system-title {
-            font-weight: 800;
-            font-size: 1.55rem;
-            background: linear-gradient(135deg, #ff643d 30%, #ffaa85 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: -0.6px;
+        /* Top Navigation Bar */
+        .topbar {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.9rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
         }
 
-        .badge-status {
-            font-size: 0.72rem;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--flame-gradient);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 1.2rem;
+            box-shadow: 0 8px 18px rgba(255, 77, 45, 0.32);
+        }
+
+        .brand-title {
+            font-family: 'Space Grotesk', sans-serif;
             font-weight: 700;
-            padding: 0.55rem 0.95rem;
-            border-radius: 100px;
+            font-size: 1.25rem;
+            letter-spacing: -0.4px;
+            line-height: 1.1;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--ink-muted);
             text-transform: uppercase;
             letter-spacing: 0.8px;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .pill-btn {
+            border: 1px solid var(--border-subtle);
+            background: var(--surface);
+            color: var(--ink-main);
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 0.55rem;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--glass-border);
-            color: var(--text-secondary);
+            gap: 0.45rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
         }
 
-        .badge-active {
-            border-color: rgba(16, 185, 129, 0.4);
-            color: var(--accent-green);
-            background: rgba(16, 185, 129, 0.05);
-            box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+        .pill-btn:hover {
+            transform: translateY(-1px);
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
         }
 
-        /* Glass Danger Banner */
-        .alert-banner {
-            background: linear-gradient(135deg, rgba(185, 28, 28, 0.85) 0%, rgba(220, 38, 38, 0.95) 100%);
-            border: 1px solid rgba(239, 68, 68, 0.35);
-            border-radius: 14px;
-            backdrop-filter: blur(8px);
-            color: #ffffff;
+        .pill-btn.audio-on {
+            background: var(--flame-gradient);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 6px 16px rgba(255, 77, 45, 0.35);
+        }
+
+        .sync-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
             font-weight: 700;
-            display: none;
+            padding: 0.5rem 0.95rem;
+            border-radius: 999px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-subtle);
+            color: var(--ink-muted);
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 1rem;
-            padding: 1.1rem 1.6rem;
+            gap: 0.5rem;
+        }
+
+        .sync-pill.live {
+            background: var(--safe-bg);
+            border-color: #a7f3d0;
+            color: var(--safe-emerald);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulseDot 1.6s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        /* Main Container */
+        .dashboard-wrap {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem 2.5rem;
+        }
+
+        /* Emergency Alert Banner */
+        .hazard-banner {
+            display: none;
+            background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+            color: #fff;
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
             margin-bottom: 1.5rem;
-            box-shadow: 0 8px 32px rgba(239, 68, 68, 0.35);
-            animation: danger-pulse-ani 2.5s infinite;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 14px 30px -6px rgba(220, 38, 38, 0.45);
+            animation: bannerPulse 1.5s infinite;
         }
 
-        @keyframes danger-pulse-ani {
-            0% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
-            50% { box-shadow: 0 0 28px var(--danger-pulse); }
-            100% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
+        @keyframes bannerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.005); }
         }
 
-        /* Industrial Frosted Dashboard Card */
-        .card-custom {
-            background: var(--glass-card);
-            border: 1px solid var(--glass-border);
-            border-radius: 18px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s, box-shadow 0.25s;
-            height: 100%;
+        .hazard-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        /* Bento Grid */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .bento-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 22px;
+            box-shadow: var(--shadow-card);
             overflow: hidden;
         }
 
-        .card-custom:hover {
-            transform: translateY(-3px);
-            border-color: rgba(255, 255, 255, 0.16);
-            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.5), 0 0 25px var(--accent-glow);
-        }
-
-        .card-header-custom {
-            padding: 1.4rem 1.6rem;
-            font-weight: 700;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.7px;
-            color: var(--text-secondary);
-            border-bottom: 1px solid var(--glass-border);
-            background: rgba(255, 255, 255, 0.01);
+        .card-head {
+            padding: 1.15rem 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
-        .feed-container {
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .chip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.3rem 0.65rem;
+            border-radius: 8px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-subtle);
+            color: var(--ink-muted);
+        }
+
+        /* Optical Feed Viewport */
+        .viewport {
             position: relative;
-            background: #070a12;
             aspect-ratio: 4 / 3;
-            border-radius: 0 0 18px 18px;
-            overflow: hidden;
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+            overflow: hidden;
         }
 
-        .feed-placeholder {
-            position: absolute;
-            z-index: 1;
-            color: var(--text-secondary);
-            text-align: center;
-            padding: 1rem;
-        }
-
-        .feed-image {
+        .viewport-stream {
             position: relative;
             z-index: 2;
             width: 100%;
@@ -162,256 +264,496 @@
             object-fit: cover;
         }
 
-        /* Tactical Sensor Items */
-        .sensor-item {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.015) 0%, rgba(255, 255, 255, 0.005) 100%);
-            border: 1px solid var(--glass-border);
-            border-radius: 14px;
-            padding: 1.35rem 1.5rem;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: inset 0 2px 4px rgba(255,255,255,0.02);
+        .viewport-empty {
+            position: absolute;
+            z-index: 1;
+            text-align: center;
+            color: #cbd5e1;
+            padding: 2rem;
         }
 
-        .sensor-item:hover {
-            background: rgba(255, 255, 255, 0.035);
-            border-color: rgba(255, 255, 255, 0.12);
+        .radar-ring {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            background: rgba(255, 77, 45, 0.14);
+            border: 1px solid rgba(255, 77, 45, 0.4);
+            display: grid;
+            place-items: center;
+            color: #ff6b4a;
+            font-size: 1.6rem;
+            box-shadow: 0 0 0 12px rgba(255, 77, 45, 0.05);
         }
 
-        .sensor-val {
+        /* Optical HUD Overlay */
+        .hud-overlay {
+            position: absolute;
+            inset: 14px;
+            z-index: 3;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hud-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hud-tag {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(8px);
+            color: #f8fafc;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 2.35rem;
+            font-size: 0.7rem;
             font-weight: 700;
-            line-height: 1;
-            margin: 0.6rem 0 0.2rem 0;
-            letter-spacing: -1.2px;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.25);
+            padding: 0.35rem 0.7rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
         }
 
-        .sensor-lbl {
+        .rec-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ef4444;
+            animation: pulseDot 1s infinite;
+        }
+
+        /* Telemetry Column */
+        .telemetry-body {
+            padding: 1.35rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Flame Hero Status Card */
+        .flame-hero {
+            border-radius: 16px;
+            padding: 1.25rem 1.4rem;
+            background: var(--safe-bg);
+            border: 1px solid #a7f3d0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        .flame-hero.active-fire {
+            background: #fef2f2;
+            border-color: #fecaca;
+            box-shadow: 0 8px 24px rgba(239, 68, 68, 0.16);
+        }
+
+        .flame-label {
             font-size: 0.72rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: var(--text-secondary);
+            letter-spacing: 0.7px;
+            color: var(--ink-muted);
         }
 
-        .state-safe { color: var(--accent-green); text-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
-        .state-danger { color: #f87171; animation: blink 1.2s infinite; text-shadow: 0 0 20px rgba(248, 113, 113, 0.5); }
-        
-        @keyframes blink {
-            50% { opacity: 0.55; }
+        .flame-status {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: var(--safe-emerald);
+            line-height: 1.15;
+            margin: 0.2rem 0;
         }
 
-        /* Snapshot Grid Section */
+        .flame-hero.active-fire .flame-status {
+            color: #dc2626;
+        }
+
+        .flame-badge-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            background: #fff;
+            color: var(--safe-emerald);
+            display: grid;
+            place-items: center;
+            font-size: 1.45rem;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+        }
+
+        .flame-hero.active-fire .flame-badge-icon {
+            background: #dc2626;
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
+        }
+
+        /* Radial Gauge Grid */
+        .gauge-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .gauge-tile {
+            background: var(--surface-soft);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .gauge-tile:hover {
+            transform: translateY(-2px);
+            background: #fff;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        }
+
+        .gauge-ring-wrap {
+            position: relative;
+            width: 96px;
+            height: 96px;
+            margin: 0.45rem 0;
+        }
+
+        .gauge-svg {
+            width: 96px;
+            height: 96px;
+            transform: rotate(-90deg);
+        }
+
+        .gauge-track {
+            fill: none;
+            stroke: #e2e8f0;
+            stroke-width: 8;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 251.2;
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+        }
+
+        .gauge-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gauge-num {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--ink-main);
+        }
+
+        .gauge-unit {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+
+        .gauge-title {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--ink-main);
+        }
+
+        .gauge-sub {
+            font-size: 0.68rem;
+            color: var(--ink-muted);
+        }
+
+        /* Evidence Gallery */
+        .gallery-card {
+            margin-top: 1.5rem;
+        }
+
         .snapshot-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-            gap: 1.25rem;
-            padding: 1.7rem;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 1.15rem;
+            padding: 1.5rem;
         }
 
-        .snapshot-thumb {
+        .snap-item {
             position: relative;
-            aspect-ratio: 4/3;
-            border-radius: 10px;
+            aspect-ratio: 4 / 3;
+            border-radius: 14px;
             overflow: hidden;
-            border: 1px solid var(--glass-border);
-            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border-subtle);
             cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .snapshot-thumb:hover {
-            transform: scale(1.05) translateY(-2px);
-            border-color: var(--accent-orange);
-            box-shadow: 0 8px 25px rgba(255, 100, 61, 0.3);
+        .snap-item:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 24px rgba(255, 77, 45, 0.2);
+            border-color: var(--flame-primary);
         }
 
-        .snapshot-thumb img {
+        .snap-item img {
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
 
-        .snapshot-time {
+        .snap-caption {
             position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.65) 75%, transparent 100%);
-            font-size: 0.68rem;
-            padding: 0.45rem 0.25rem;
-            text-align: center;
+            bottom: 8px;
+            left: 8px;
+            right: 8px;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(6px);
+            color: #fff;
             font-family: 'JetBrains Mono', monospace;
-            font-weight: 600;
-            letter-spacing: 0.2px;
-            border-top: 1px solid rgba(255,255,255,0.03);
+            font-size: 0.68rem;
+            padding: 0.3rem 0.55rem;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
         }
 
-        /* Overlay Control Buttons */
-        .siren-btn {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--glass-border);
-            color: var(--text-secondary);
-            font-size: 0.8rem;
-            font-weight: 600;
-            padding: 0.5rem 1.1rem;
-            border-radius: 100px;
-            cursor: pointer;
-            transition: all 0.25s ease;
+        .empty-gallery {
+            padding: 3rem 1.5rem;
+            text-align: center;
+            color: var(--ink-muted);
         }
 
-        .siren-btn:hover {
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-primary);
-            border-color: rgba(255,255,255,0.18);
-        }
-
-        .siren-btn.enabled {
-            background: linear-gradient(135deg, var(--accent-orange) 0%, #ff8566 100%);
-            border-color: var(--accent-orange);
-            color: #ffffff;
-            box-shadow: 0 4px 18px rgba(255, 100, 61, 0.4);
+        .empty-gallery i {
+            font-size: 2rem;
+            color: #94a3b8;
+            margin-bottom: 0.65rem;
         }
     </style>
 </head>
 <body>
 
-    <nav class="header-bar d-flex justify-content-between align-items-center flex-wrap gap-3">
-        <div>
-            <span class="system-title"><i class="fa-solid fa-tower-observation me-2"></i>FIRE FIGHTING ROVER</span>
-            <span class="text-secondary ms-2 d-none d-sm-inline">| Remote Command Interface</span>
-        </div>
-        <div class="d-flex align-items-center gap-3">
-            <button id="audio-toggle" class="siren-btn" onclick="toggleAudio()">
-                <i class="fa-solid fa-volume-xmark me-1"></i> Audio Alarm Off
-            </button>
-            <div id="sync-badge" class="badge-status">
-                <i class="fa-solid fa-circle-notch fa-spin text-secondary"></i> SYNC: Waiting for rover...
-            </div>
-        </div>
-    </nav>
-
-    <div class="container-fluid px-4 pb-4">
-        
-        <div id="danger-banner" class="alert-banner">
-            <i class="fa-solid fa-circle-exclamation fa-lg animate-pulse"></i>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo"><i class="fa-solid fa-fire-flame-curved"></i></div>
             <div>
-                <strong>CRITICAL INCIDENT:</strong> AN ACTIVE IR FLAME HAS BEEN DETECTED — AUTOMATIC SNAPSHOT SENT & LOGGED 🚨
+                <div class="brand-title">PYRO-1 FIRE ROVER</div>
+                <div class="brand-sub">Autonomous Thermal & Optical Dispatch</div>
             </div>
         </div>
 
-        <div class="row g-4">
-            <!-- Left Panel: Video camera feed -->
-            <div class="col-lg-7 col-xl-8">
-                <div class="card-custom">
-                    <div class="card-header-custom">
-                        <div><i class="fa-solid fa-video me-2 text-primary"></i>Live Optical Feed</div>
-                        <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-10">ESP32-CAM</span>
-                    </div>
-                    <div class="feed-container">
-                        <div id="video-placeholder" class="feed-placeholder">
-                            <i class="fa-solid fa-satellite-dish fa-3x mb-3 text-secondary opacity-40 animate-pulse"></i>
-                            <h6 class="fw-bold text-light">Awaiting Link Establishment</h6>
-                            <p class="text-secondary mb-0 small">Video camera stream activates automatically when the rover begins publishing video frames</p>
-                        </div>
-                        <img id="video-stream" src="{{ camera_url }}" class="feed-image" onerror="this.style.display='none'">
-                    </div>
-                </div>
+        <div class="nav-controls">
+            <button id="audio-toggle" class="pill-btn" onclick="toggleAudio()">
+                <i class="fa-solid fa-volume-xmark"></i> Enable Siren Audio
+            </button>
+            <div id="sync-badge" class="sync-pill">
+                <span class="pulse-dot"></span>
+                <span>SYNC: Waiting for rover...</span>
             </div>
-
-            <!-- Right Panel: Telemetry Grid -->
-            <div class="col-lg-5 col-xl-4">
-                <div class="card-custom d-flex flex-column" style="min-height: 100%;">
-                    <div class="card-header-custom">
-                        <div><i class="fa-solid fa-gauge-high me-2 text-primary"></i>Sensor Array Metrics</div>
-                        <span id="poll-timer" class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-10">1s Ticker</span>
-                    </div>
-                    <div class="p-4 d-flex flex-column gap-3 flex-grow-1 justify-content-center">
-                        
-                        <div id="flame-sensor-box" class="sensor-item d-flex align-items-center justify-content-between">
-                            <div>
-                                <span class="sensor-lbl"><i class="fa-solid fa-fire-extinguisher me-1"></i>IR Flame Sensor</span>
-                                <h3 id="sensor-flame" class="sensor-val state-safe">CLEAR</h3>
-                                <small id="flame-desc" class="text-secondary">No thermal anomalies detected</small>
-                            </div>
-                            <i id="flame-icon" class="fa-solid fa-fire-extinguisher fa-2x text-muted opacity-25"></i>
-                        </div>
-
-                        <div class="row g-3">
-                            <div class="col-6">
-                                <div class="sensor-item">
-                                    <span class="sensor-lbl"><i class="fa-solid fa-biohazard me-1"></i>Gas / Smoke</span>
-                                    <h3 id="sensor-gas" class="sensor-val text-info">0</h3>
-                                    <span class="text-secondary small font-monospace">PPM</span>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="sensor-item">
-                                    <span class="sensor-lbl"><i class="fa-solid fa-temperature-half me-1"></i>Temp (DHT11)</span>
-                                    <h3 id="sensor-temp" class="sensor-val text-warning">0°</h3>
-                                    <span class="text-secondary small font-monospace">Celsius</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row g-3">
-                            <div class="col-6">
-                                <div class="sensor-item">
-                                    <span class="sensor-lbl"><i class="fa-solid fa-droplet me-1"></i>Humidity</span>
-                                    <h3 id="sensor-humidity" class="sensor-val text-primary">0%</h3>
-                                    <span class="text-secondary small font-monospace">Relative (RH)</span>
-                                </div>
-                            </div>
-                            <div class="col-6">
-                                <div class="sensor-item">
-                                    <span class="sensor-lbl"><i class="fa-solid fa-road-barrier me-1"></i>Obstacle Dist.</span>
-                                    <h3 id="sensor-distance" class="sensor-val text-info">0</h3>
-                                    <span class="text-secondary small font-monospace">cm</span>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-            <!-- Bottom Section: Capture Gallery -->
-            <div class="col-12">
-                <div class="card-custom">
-                    <div class="card-header-custom">
-                        <div><i class="fa-solid fa-folder-open me-2 text-primary"></i>Incident Snapshot Evidence Gallery</div>
-                        <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-10" id="incident-count">0 INCIDENTS</span>
-                    </div>
-                    <div id="snapshot-grid" class="snapshot-grid" style="display: none;"></div>
-                    <div id="no-incidents-placeholder" class="py-5 text-center text-secondary">
-                        <i class="fa-regular fa-image fa-2x mb-2 opacity-30"></i>
-                        <p class="mb-0 small">No fire anomalies logged during the active station run</p>
-                    </div>
-                </div>
-            </div>
-
         </div>
-    </div>
+    </header>
+
+    <main class="dashboard-wrap">
+
+        <!-- Live Emergency Alert Strip -->
+        <div id="danger-banner" class="hazard-banner">
+            <div class="hazard-banner-left">
+                <i class="fa-solid fa-triangle-exclamation fa-lg"></i>
+                <span>CRITICAL HAZARD: ACTIVE IR FLAME DETECTED — EVIDENCE SNAPSHOT & TELEGRAM ALERT DISPATCHED</span>
+            </div>
+            <span class="chip" style="background: rgba(255,255,255,0.2); color: #fff; border: none;">PRIORITY 1</span>
+        </div>
+
+        <div class="bento-grid">
+
+            <!-- Left Card: Live Optical Stream -->
+            <section class="card">
+                <div class="card-head">
+                    <div class="card-title">
+                        <i class="fa-solid fa-camera text-primary" style="color: var(--cobalt);"></i>
+                        <span>Live Optical Surveillance</span>
+                    </div>
+                    <span class="chip">ESP32-CAM // 4:3 MJPEG</span>
+                </div>
+
+                <div class="viewport">
+                    <div class="viewport-empty">
+                        <div class="radar-ring"><i class="fa-solid fa-satellite-dish"></i></div>
+                        <h4 style="font-family: 'Space Grotesk', sans-serif; margin-bottom: 0.35rem;">Awaiting Optical Uplink</h4>
+                        <p style="font-size: 0.82rem; color: #94a3b8; max-width: 340px; margin: 0 auto;">
+                            Stream renders automatically the instant ESP32-CAM pushes frames to <code>/upload_frame</code>
+                        </p>
+                    </div>
+
+                    <img id="video-stream" src="{{ camera_url }}" class="viewport-stream" onerror="this.style.display='none'">
+
+                    <div class="hud-overlay">
+                        <div class="hud-row">
+                            <span class="hud-tag"><span class="rec-dot"></span> CAM-01 LIVE</span>
+                            <span class="hud-tag" id="hud-clock">--:--:--</span>
+                        </div>
+                        <div class="hud-row">
+                            <span class="hud-tag" id="hud-clearance">PATH: CLEAR</span>
+                            <span class="hud-tag">AUTO-EVIDENCE ARMED</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Card: Telemetry & Radial Gauges -->
+            <section class="card">
+                <div class="card-head">
+                    <div class="card-title">
+                        <i class="fa-solid fa-wave-square" style="color: var(--flame-primary);"></i>
+                        <span>Telemetry & Hazard Gauges</span>
+                    </div>
+                    <span class="chip">1000ms LIVE POLL</span>
+                </div>
+
+                <div class="telemetry-body">
+                    <!-- IR Flame Hero Banner -->
+                    <div id="flame-hero" class="flame-hero">
+                        <div>
+                            <div class="flame-label">IR Optical Flame Sensor</div>
+                            <div id="sensor-flame" class="flame-status">ALL CLEAR</div>
+                            <div id="flame-desc" style="font-size: 0.78rem; color: var(--ink-muted);">No infrared flame signature detected</div>
+                        </div>
+                        <div class="flame-badge-icon">
+                            <i id="flame-icon" class="fa-solid fa-shield-halved"></i>
+                        </div>
+                    </div>
+
+                    <!-- 4 Circular Telemetry Gauges -->
+                    <div class="gauge-grid">
+                        <!-- Gas / Smoke -->
+                        <div class="gauge-tile">
+                            <span class="gauge-title">Smoke & Gas</span>
+                            <div class="gauge-ring-wrap">
+                                <svg class="gauge-svg" viewBox="0 0 96 96">
+                                    <circle class="gauge-track" cx="48" cy="48" r="40"></circle>
+                                    <circle id="ring-gas" class="gauge-fill" cx="48" cy="48" r="40" stroke="#2563eb"></circle>
+                                </svg>
+                                <div class="gauge-center">
+                                    <span id="sensor-gas" class="gauge-num">0</span>
+                                    <span class="gauge-unit">PPM</span>
+                                </div>
+                            </div>
+                            <span class="gauge-sub">MQ-2 Air Quality</span>
+                        </div>
+
+                        <!-- Temperature -->
+                        <div class="gauge-tile">
+                            <span class="gauge-title">Ambient Temp</span>
+                            <div class="gauge-ring-wrap">
+                                <svg class="gauge-svg" viewBox="0 0 96 96">
+                                    <circle class="gauge-track" cx="48" cy="48" r="40"></circle>
+                                    <circle id="ring-temp" class="gauge-fill" cx="48" cy="48" r="40" stroke="#f97316"></circle>
+                                </svg>
+                                <div class="gauge-center">
+                                    <span id="sensor-temp" class="gauge-num">0°</span>
+                                    <span class="gauge-unit">CELSIUS</span>
+                                </div>
+                            </div>
+                            <span class="gauge-sub">DHT11 Thermal</span>
+                        </div>
+
+                        <!-- Humidity -->
+                        <div class="gauge-tile">
+                            <span class="gauge-title">Humidity</span>
+                            <div class="gauge-ring-wrap">
+                                <svg class="gauge-svg" viewBox="0 0 96 96">
+                                    <circle class="gauge-track" cx="48" cy="48" r="40"></circle>
+                                    <circle id="ring-humidity" class="gauge-fill" cx="48" cy="48" r="40" stroke="#0891b2"></circle>
+                                </svg>
+                                <div class="gauge-center">
+                                    <span id="sensor-humidity" class="gauge-num">0%</span>
+                                    <span class="gauge-unit">REL RH</span>
+                                </div>
+                            </div>
+                            <span class="gauge-sub">Moisture Level</span>
+                        </div>
+
+                        <!-- Obstacle Distance -->
+                        <div class="gauge-tile">
+                            <span class="gauge-title">Forward Range</span>
+                            <div class="gauge-ring-wrap">
+                                <svg class="gauge-svg" viewBox="0 0 96 96">
+                                    <circle class="gauge-track" cx="48" cy="48" r="40"></circle>
+                                    <circle id="ring-distance" class="gauge-fill" cx="48" cy="48" r="40" stroke="#059669"></circle>
+                                </svg>
+                                <div class="gauge-center">
+                                    <span id="sensor-distance" class="gauge-num">0</span>
+                                    <span class="gauge-unit">CM</span>
+                                </div>
+                            </div>
+                            <span class="gauge-sub">HC-SR04 Sonar</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Bottom Evidence Gallery -->
+        <section class="card gallery-card">
+            <div class="card-head">
+                <div class="card-title">
+                    <i class="fa-solid fa-images" style="color: var(--flame-primary);"></i>
+                    <span>Captured Fire Incident Evidence</span>
+                </div>
+                <span id="incident-count" class="chip">0 INCIDENTS LOGGED</span>
+            </div>
+
+            <div id="snapshot-grid" class="snapshot-grid" style="display: none;"></div>
+            <div id="no-incidents-placeholder" class="empty-gallery">
+                <i class="fa-regular fa-folder-open"></i>
+                <p style="font-weight: 600; color: var(--ink-main); margin-bottom: 0.25rem;">No Fire Incidents Recorded Yet</p>
+                <p style="font-size: 0.8rem;">Snapshots are captured automatically only when an IR flame event is triggered.</p>
+            </div>
+        </section>
+
+    </main>
 
     <audio id="siren-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-84.wav" loop></audio>
 
     <script>
         let alarmSounded = false;
         let audioAllowed = false;
+        const CIRCUMFERENCE = 251.2; // 2 * PI * 40
+
+        function setGauge(ringId, value, maxVal, colorOverride = null) {
+            const circle = document.getElementById(ringId);
+            if (!circle) return;
+            const clamped = Math.max(0, Math.min(value, maxVal));
+            const pct = clamped / maxVal;
+            circle.style.strokeDashoffset = CIRCUMFERENCE * (1 - pct);
+            if (colorOverride) circle.style.stroke = colorOverride;
+        }
 
         function toggleAudio() {
             const btn = document.getElementById('audio-toggle');
             const sound = document.getElementById('siren-sound');
             audioAllowed = !audioAllowed;
-            
+
             if (audioAllowed) {
-                btn.classList.add('enabled');
-                btn.innerHTML = '<i class="fa-solid fa-volume-high me-1"></i> Audio Alarm On';
+                btn.classList.add('audio-on');
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Siren Armed';
                 sound.play().then(() => sound.pause()).catch(() => {});
             } else {
-                btn.classList.remove('enabled');
-                btn.innerHTML = '<i class="fa-solid fa-volume-xmark me-1"></i> Audio Alarm Off';
+                btn.classList.remove('audio-on');
+                btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i> Enable Siren Audio';
                 sound.pause();
             }
         }
@@ -419,32 +761,30 @@
         function triggerAlarm(active) {
             const sound = document.getElementById('siren-sound');
             const banner = document.getElementById('danger-banner');
-            const flameBox = document.getElementById('flame-sensor-box');
+            const hero = document.getElementById('flame-hero');
             const flameVal = document.getElementById('sensor-flame');
             const flameDesc = document.getElementById('flame-desc');
             const flameIcon = document.getElementById('flame-icon');
 
             if (active) {
+                document.body.classList.add('hazard-mode');
                 banner.style.display = 'flex';
-                flameBox.style.borderColor = '#ef4444';
-                flameBox.style.background = 'rgba(239, 68, 68, 0.08)';
-                flameVal.innerHTML = 'FIRE DETECTED';
-                flameVal.className = 'sensor-val state-danger';
-                flameDesc.innerHTML = 'Hazard threshold breached!';
-                flameIcon.className = 'fa-solid fa-fire-extinguisher fa-2x state-danger opacity-100';
+                hero.classList.add('active-fire');
+                flameVal.innerText = 'FIRE DETECTED';
+                flameDesc.innerText = 'Thermal IR threshold breached — Telegram alert sent';
+                flameIcon.className = 'fa-solid fa-fire-flame-curved';
 
                 if (audioAllowed && !alarmSounded) {
-                    sound.play().catch(err => console.log("Audio block:", err));
+                    sound.play().catch(err => console.log('Audio blocked:', err));
                     alarmSounded = true;
                 }
             } else {
+                document.body.classList.remove('hazard-mode');
                 banner.style.display = 'none';
-                flameBox.style.borderColor = 'var(--glass-border)';
-                flameBox.style.background = 'linear-gradient(145deg, rgba(255, 255, 255, 0.015) 0%, rgba(255, 255, 255, 0.005) 100%)';
-                flameVal.innerHTML = 'CLEAR';
-                flameVal.className = 'sensor-val state-safe';
-                flameDesc.innerHTML = 'No thermal anomalies detected';
-                flameIcon.className = 'fa-solid fa-fire-extinguisher fa-2x text-muted opacity-25';
+                hero.classList.remove('active-fire');
+                flameVal.innerText = 'ALL CLEAR';
+                flameDesc.innerText = 'No infrared flame signature detected';
+                flameIcon.className = 'fa-solid fa-shield-halved';
 
                 sound.pause();
                 sound.currentTime = 0;
@@ -457,25 +797,42 @@
                 const response = await fetch('/get_data');
                 const data = await response.json();
 
+                // Sync pill & HUD clock
                 const syncBadge = document.getElementById('sync-badge');
-                if (data.sensors.last_updated && data.sensors.last_updated !== "Waiting for rover...") {
-                    syncBadge.className = "badge-status badge-active";
-                    syncBadge.innerHTML = `<i class="fa-solid fa-signal text-success"></i> SYNC: ${data.sensors.last_updated}`;
+                const hudClock = document.getElementById('hud-clock');
+                if (data.sensors.last_updated && data.sensors.last_updated !== 'Waiting for rover...') {
+                    syncBadge.className = 'sync-pill live';
+                    syncBadge.innerHTML = `<span class="pulse-dot"></span><span>SYNC: ${data.sensors.last_updated}</span>`;
+                    hudClock.innerText = data.sensors.last_updated;
                 } else {
-                    syncBadge.className = "badge-status";
-                    syncBadge.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-secondary"></i> SYNC: Waiting for rover...`;
+                    syncBadge.className = 'sync-pill';
+                    syncBadge.innerHTML = `<span class="pulse-dot"></span><span>SYNC: Waiting for rover...</span>`;
                 }
 
-                document.getElementById('sensor-gas').innerText = data.sensors.gas;
-                document.getElementById('sensor-temp').innerText = data.sensors.temperature + '°';
-                document.getElementById('sensor-humidity').innerText = data.sensors.humidity + '%';
-                
-                const distanceVal = document.getElementById('sensor-distance');
-                distanceVal.innerText = data.sensors.distance;
-                distanceVal.style.color = (data.sensors.distance > 0 && data.sensors.distance < 20) ? '#ff5e3a' : '#00c6ff';
+                // Sensor numbers + radial gauges
+                const gas = Number(data.sensors.gas) || 0;
+                const temp = Number(data.sensors.temperature) || 0;
+                const hum = Number(data.sensors.humidity) || 0;
+                const dist = Number(data.sensors.distance) || 0;
 
+                document.getElementById('sensor-gas').innerText = gas;
+                setGauge('ring-gas', gas, 1000, gas > 500 ? '#dc2626' : '#2563eb');
+
+                document.getElementById('sensor-temp').innerText = temp + '°';
+                setGauge('ring-temp', temp, 80, temp > 45 ? '#dc2626' : '#f97316');
+
+                document.getElementById('sensor-humidity').innerText = hum + '%';
+                setGauge('ring-humidity', hum, 100, '#0891b2');
+
+                document.getElementById('sensor-distance').innerText = dist;
+                const closeObstacle = dist > 0 && dist < 20;
+                setGauge('ring-distance', dist, 200, closeObstacle ? '#ff4d2d' : '#059669');
+                document.getElementById('hud-clearance').innerText = closeObstacle ? `WARN: ${dist} CM` : `RANGE: ${dist} CM`;
+
+                // Flame alarm state
                 triggerAlarm(data.sensors.flame);
 
+                // Evidence gallery
                 const grid = document.getElementById('snapshot-grid');
                 const placeholder = document.getElementById('no-incidents-placeholder');
                 const counter = document.getElementById('incident-count');
@@ -483,18 +840,23 @@
                 if (data.snapshots && data.snapshots.length > 0) {
                     placeholder.style.display = 'none';
                     grid.style.display = 'grid';
-                    counter.innerText = `${data.snapshots.length} INCIDENTS`;
-                    
+                    counter.innerText = `${data.snapshots.length} INCIDENT${data.snapshots.length > 1 ? 'S' : ''} LOGGED`;
+
                     let htmlContent = '';
                     data.snapshots.forEach(src => {
                         const filename = src.substring(src.lastIndexOf('/') + 1);
                         const parts = filename.replace('.jpg', '').split('_');
-                        const timeLabel = parts[2] ? `${parts[2].substring(0,2)}:${parts[2].substring(2,4)}:${parts[2].substring(4,6)}` : 'SNAPSHOT';
-                        
+                        const timeLabel = parts[2]
+                            ? `${parts[2].substring(0,2)}:${parts[2].substring(2,4)}:${parts[2].substring(4,6)}`
+                            : 'CAPTURED';
+
                         htmlContent += `
-                            <div class="snapshot-thumb" onclick="window.open('${src}', '_blank')">
-                                <img src="${src}" alt="Snapshot Incident">
-                                <div class="snapshot-time">${timeLabel}</div>
+                            <div class="snap-item" onclick="window.open('${src}', '_blank')">
+                                <img src="${src}" alt="Fire Evidence">
+                                <div class="snap-caption">
+                                    <span>FIRE LOG</span>
+                                    <span>${timeLabel}</span>
+                                </div>
                             </div>
                         `;
                     });
@@ -502,17 +864,16 @@
                 } else {
                     placeholder.style.display = 'block';
                     grid.style.display = 'none';
-                    counter.innerText = '0 INCIDENTS';
+                    counter.innerText = '0 INCIDENTS LOGGED';
                     grid.innerHTML = '';
                 }
             } catch (err) {
-                console.warn('Dashboard fetch error:', err);
+                console.warn('Dashboard poll error:', err);
             }
         }
 
         setInterval(fetchUpdate, 1000);
         fetchUpdate();
     </script>
-
 </body>
 </html>
