@@ -104,7 +104,6 @@
             box-shadow: 0 14px 30px -6px rgba(220, 38, 38, 0.45);
         }
 
-        /* Mode Switcher Bar */
         .mode-bar {
             background: var(--surface);
             border: 1px solid var(--border-subtle);
@@ -192,7 +191,6 @@
             color: var(--ink-muted);
         }
 
-        /* Viewport */
         .viewport {
             position: relative;
             aspect-ratio: 4 / 3;
@@ -202,7 +200,6 @@
         }
 
         .viewport-stream { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
-
         .viewport-empty { position: absolute; z-index: 1; text-align: center; color: #cbd5e1; padding: 2rem; }
 
         .radar-ring {
@@ -228,7 +225,6 @@
 
         .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; animation: pulseDot 1s infinite; }
 
-        /* Manual Control Console */
         .manual-console {
             padding: 1.25rem 1.5rem;
             background: #eff6ff;
@@ -260,6 +256,7 @@
             place-items: center;
             box-shadow: 0 3px 8px rgba(30, 58, 138, 0.08);
             user-select: none;
+            touch-action: none;
             transition: all 0.1s ease;
         }
 
@@ -282,16 +279,38 @@
             flex-direction: column;
             gap: 0.85rem;
             flex: 1;
-            min-width: 210px;
+            min-width: 220px;
+        }
+
+        .slider-row {
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 0.65rem 0.9rem;
+        }
+
+        .slider-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 0.4rem;
+        }
+
+        .slider-row input[type="range"] {
+            width: 100%;
+            accent-color: #2563eb;
+            cursor: pointer;
         }
 
         .pump-btn {
             border: none;
             border-radius: 12px;
-            padding: 0.75rem 1.1rem;
+            padding: 0.8rem 1.1rem;
             font-family: 'Space Grotesk', sans-serif;
             font-weight: 700;
-            font-size: 0.85rem;
+            font-size: 0.86rem;
             cursor: pointer;
             background: #0284c7;
             color: #fff;
@@ -300,6 +319,7 @@
             justify-content: center;
             gap: 0.5rem;
             box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+            transition: all 0.15s ease;
         }
 
         .pump-btn.spraying {
@@ -307,7 +327,6 @@
             box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
         }
 
-        /* Telemetry Column */
         .telemetry-body { padding: 1.35rem; display: flex; flex-direction: column; gap: 1rem; }
 
         .flame-hero {
@@ -348,7 +367,6 @@
         .gauge-title { font-size: 0.76rem; font-weight: 700; }
         .gauge-sub { font-size: 0.68rem; color: var(--ink-muted); }
 
-        /* History Table & Gallery */
         .section-gap { margin-top: 1.5rem; }
 
         .history-table-wrap { overflow-x: auto; }
@@ -411,11 +429,10 @@
             <span class="chip" style="background: rgba(255,255,255,0.2); color: #fff; border: none;">ACTIVE ALERT</span>
         </div>
 
-        <!-- Operating Mode Selector -->
         <section class="mode-bar">
             <div>
                 <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.95rem;">
-                    <i class="fa-solid fa-sliders me-1" style="color: var(--flame-primary);"></i> Rover Operating Mode
+                    <i class="fa-solid fa-sliders" style="color: var(--flame-primary); margin-right: 6px;"></i> Rover Operating Mode
                 </div>
                 <div id="mode-description" style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 2px;">
                     Fire-Hunter Mode: Automatically detects flame/gas, steers toward hazard, and activates water pump.
@@ -427,7 +444,7 @@
                     <i class="fa-solid fa-fire-extinguisher"></i> Fire-Hunter Mode
                 </button>
                 <button id="btn-mode-free_roam" class="mode-btn" onclick="setMode('free_roam')">
-                    <i class="fa-solid fa-route"></i> Free Roam Mode
+                    <i class="fa-solid fa-compass"></i> Free Roam Mode
                 </button>
                 <button id="btn-mode-manual" class="mode-btn" onclick="setMode('manual')">
                     <i class="fa-solid fa-gamepad"></i> Manual Drive Mode
@@ -437,70 +454,57 @@
 
         <div class="bento-grid">
 
-            <!-- Left Column: Live Optical Stream + Manual Drive D-Pad -->
+            <!-- LEFT: CAMERA & MANUAL DRIVE CONSOLE -->
             <section class="card">
                 <div class="card-head">
-                    <div class="card-title">
-                        <i class="fa-solid fa-camera" style="color: var(--cobalt);"></i>
-                        <span>Live Optical Surveillance</span>
-                    </div>
-                    <span class="chip">ESP32-CAM // 4:3 MJPEG</span>
+                    <div class="card-title"><i class="fa-solid fa-video" style="color: var(--flame-primary);"></i> Live Optical Feed & Drive Console</div>
+                    <span id="active-mode-chip" class="chip">MODE: AUTO_FIRE</span>
                 </div>
 
                 <div class="viewport">
                     <div class="viewport-empty">
                         <div class="radar-ring"><i class="fa-solid fa-satellite-dish"></i></div>
-                        <h4 style="font-family: 'Space Grotesk', sans-serif; margin-bottom: 0.35rem;">Awaiting Optical Uplink</h4>
-                        <p style="font-size: 0.82rem; color: #94a3b8; max-width: 340px; margin: 0 auto;">
-                            Camera stream activates automatically when ESP32-CAM posts frames to <code>/upload_frame</code>
-                        </p>
+                        <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700;">Awaiting Optical Uplink</div>
+                        <div style="font-size: 0.78rem; color: #94a3b8; margin-top: 4px;">Camera stream activates automatically when ESP32-CAM posts frames to /upload_frame</div>
                     </div>
 
-                    <img id="video-stream" src="{{ camera_url }}" class="viewport-stream" onerror="this.style.display='none'">
+                    <img id="cam-stream" class="viewport-stream" src="/video_feed" onerror="this.style.opacity='0'" onload="this.style.opacity='1'" alt="">
 
                     <div class="hud-overlay">
                         <div class="hud-row">
-                            <span class="hud-tag"><span class="rec-dot"></span> CAM-01 LIVE</span>
-                            <span class="hud-tag" id="hud-mode-tag">MODE: FIRE-HUNTER</span>
+                            <span class="hud-tag"><span class="rec-dot"></span> LIVE FEED</span>
+                            <span id="hud-cmd" class="hud-tag">CMD: STOP</span>
                         </div>
                         <div class="hud-row">
-                            <span class="hud-tag" id="hud-clearance">RANGE: 0 CM</span>
-                            <span class="hud-tag" id="hud-clock">--:--:--</span>
+                            <span id="hud-range" class="hud-tag">RANGE: -- CM</span>
+                            <span id="hud-clock" class="hud-tag">--:--:--</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Manual Mode Drive Controller (Visible only in Manual Drive Mode) -->
+                <!-- MANUAL CONSOLE (Visible in Manual Drive Mode) -->
                 <div id="manual-console" class="manual-console">
                     <div>
-                        <div style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #1e3a8a; margin-bottom: 0.45rem;">
-                            Drive Pad (or W/A/S/D Keys)
+                        <div style="font-size: 0.72rem; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">
+                            Drive Pad (Hold or Tap / W-A-S-D)
                         </div>
                         <div class="dpad">
                             <div></div>
-                            <button class="dpad-btn" id="key-forward"
-                                onmousedown="sendDrive('forward')" onmouseup="sendDrive('stop')" onmouseleave="sendDrive('stop')"
-                                ontouchstart="sendDrive('forward')" ontouchend="sendDrive('stop')">
+                            <button id="pad-forward" class="dpad-btn" onpointerdown="sendDrive('forward')" onpointerup="sendDrive('stop')" onpointerleave="sendDrive('stop')">
                                 <i class="fa-solid fa-arrow-up"></i>
                             </button>
                             <div></div>
 
-                            <button class="dpad-btn" id="key-left"
-                                onmousedown="sendDrive('left')" onmouseup="sendDrive('stop')" onmouseleave="sendDrive('stop')"
-                                ontouchstart="sendDrive('left')" ontouchend="sendDrive('stop')">
+                            <button id="pad-left" class="dpad-btn" onpointerdown="sendDrive('left')" onpointerup="sendDrive('stop')" onpointerleave="sendDrive('stop')">
                                 <i class="fa-solid fa-arrow-left"></i>
                             </button>
-                            <button class="dpad-btn dpad-stop" onclick="sendDrive('stop')">STOP</button>
-                            <button class="dpad-btn" id="key-right"
-                                onmousedown="sendDrive('right')" onmouseup="sendDrive('stop')" onmouseleave="sendDrive('stop')"
-                                ontouchstart="sendDrive('right')" ontouchend="sendDrive('stop')">
+                            <button class="dpad-btn dpad-stop" onclick="sendDrive('stop', true)">STOP</button>
+                            <button id="pad-right" class="dpad-btn" onpointerdown="sendDrive('right')" onpointerup="sendDrive('stop')" onpointerleave="sendDrive('stop')">
                                 <i class="fa-solid fa-arrow-right"></i>
                             </button>
 
                             <div></div>
-                            <button class="dpad-btn" id="key-backward"
-                                onmousedown="sendDrive('backward')" onmouseup="sendDrive('stop')" onmouseleave="sendDrive('stop')"
-                                ontouchstart="sendDrive('backward')" ontouchend="sendDrive('stop')">
+                            <button id="pad-backward" class="dpad-btn" onpointerdown="sendDrive('backward')" onpointerup="sendDrive('stop')" onpointerleave="sendDrive('stop')">
                                 <i class="fa-solid fa-arrow-down"></i>
                             </button>
                             <div></div>
@@ -508,431 +512,371 @@
                     </div>
 
                     <div class="actuator-controls">
-                        <div>
-                            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; color: #1e3a8a; margin-bottom: 4px;">
+                        <div class="slider-row">
+                            <div class="slider-head">
                                 <span>Nozzle Servo Angle (GP7)</span>
-                                <span id="servo-label">90°</span>
+                                <span id="servo-val-label">90°</span>
                             </div>
-                            <input type="range" id="servo-slider" min="30" max="150" value="90" style="width: 100%;" onchange="setServo(this.value)">
+                            <input id="servo-slider" type="range" min="20" max="160" value="90" oninput="updateServoLabel(this.value)" onchange="sendServo(this.value)">
                         </div>
 
-                        <button id="pump-toggle-btn" class="pump-btn" onclick="toggleManualPump()">
-                            <i class="fa-solid fa-faucet-drip"></i> Water Pump: OFF
+                        <button id="btn-pump" class="pump-btn" onclick="togglePump()">
+                            <i class="fa-solid fa-faucet-drip"></i> <span id="pump-btn-text">Water Pump: OFF</span>
                         </button>
                     </div>
                 </div>
             </section>
 
-            <!-- Right Column: Telemetry Gauges -->
+            <!-- RIGHT: LIVE TELEMETRY -->
             <section class="card">
                 <div class="card-head">
-                    <div class="card-title">
-                        <i class="fa-solid fa-wave-square" style="color: var(--flame-primary);"></i>
-                        <span>Telemetry & Hazard Gauges</span>
-                    </div>
-                    <span class="chip">1000ms LIVE POLL</span>
+                    <div class="card-title"><i class="fa-solid fa-microchip" style="color: var(--cobalt);"></i> Sensor Telemetry</div>
+                    <span class="chip">700ms POLL</span>
                 </div>
 
                 <div class="telemetry-body">
-                    <div id="flame-hero" class="flame-hero">
+                    <div id="flame-card" class="flame-hero">
                         <div>
-                            <div class="flame-label">IR Optical Flame Sensor</div>
-                            <div id="sensor-flame" class="flame-status">ALL CLEAR</div>
-                            <div id="flame-desc" style="font-size: 0.78rem; color: var(--ink-muted);">No infrared flame signature detected</div>
+                            <div class="flame-label">5-Channel IR Flame Array</div>
+                            <div id="flame-text" class="flame-status">CLEAR</div>
+                            <div id="flame-sub" style="font-size: 0.78rem; color: var(--ink-muted);">No infrared fire signature detected</div>
                         </div>
                         <div class="flame-badge-icon">
-                            <i id="flame-icon" class="fa-solid fa-shield-halved"></i>
+                            <i id="flame-icon" class="fa-solid fa-shield-check"></i>
                         </div>
                     </div>
 
                     <div class="gauge-grid">
                         <div class="gauge-tile">
-                            <span class="gauge-title">Smoke & Gas</span>
+                            <div class="gauge-title">Smoke & Gas</div>
                             <div class="gauge-ring-wrap">
-                                <svg class="gauge-svg" viewBox="0 0 96 96">
-                                    <circle class="gauge-track" cx="48" cy="48" r="40"></circle>
-                                    <circle id="ring-gas" class="gauge-fill" cx="48" cy="48" r="40" stroke="#2563eb"></circle>
+                                <svg class="gauge-svg" viewBox="0 0 92 92">
+                                    <circle class="gauge-track" cx="46" cy="46" r="40"></circle>
+                                    <circle id="ring-gas" class="gauge-fill" cx="46" cy="46" r="40" stroke="#059669"></circle>
                                 </svg>
                                 <div class="gauge-center">
-                                    <span id="sensor-gas" class="gauge-num">0</span>
+                                    <span id="val-gas" class="gauge-num">0</span>
                                     <span class="gauge-unit">PPM</span>
                                 </div>
                             </div>
-                            <span class="gauge-sub">Alert ≥ 500 PPM</span>
+                            <div class="gauge-sub">Alert &gt; 500 PPM</div>
                         </div>
 
                         <div class="gauge-tile">
-                            <span class="gauge-title">Ambient Temp</span>
+                            <div class="gauge-title">Ambient Temp</div>
                             <div class="gauge-ring-wrap">
-                                <svg class="gauge-svg" viewBox="0 0 96 96">
-                                    <circle class="gauge-track" cx="48" cy="48" r="40"></circle>
-                                    <circle id="ring-temp" class="gauge-fill" cx="48" cy="48" r="40" stroke="#f97316"></circle>
+                                <svg class="gauge-svg" viewBox="0 0 92 92">
+                                    <circle class="gauge-track" cx="46" cy="46" r="40"></circle>
+                                    <circle id="ring-temp" class="gauge-fill" cx="46" cy="46" r="40" stroke="#f97316"></circle>
                                 </svg>
                                 <div class="gauge-center">
-                                    <span id="sensor-temp" class="gauge-num">0°</span>
+                                    <span id="val-temp" class="gauge-num">0°</span>
                                     <span class="gauge-unit">CELSIUS</span>
                                 </div>
                             </div>
-                            <span class="gauge-sub">DHT11 Thermal</span>
+                            <div class="gauge-sub">DHT11 Thermal</div>
                         </div>
 
                         <div class="gauge-tile">
-                            <span class="gauge-title">Humidity</span>
+                            <div class="gauge-title">Humidity</div>
                             <div class="gauge-ring-wrap">
-                                <svg class="gauge-svg" viewBox="0 0 96 96">
-                                    <circle class="gauge-track" cx="48" cy="48" r="40"></circle>
-                                    <circle id="ring-humidity" class="gauge-fill" cx="48" cy="48" r="40" stroke="#0891b2"></circle>
+                                <svg class="gauge-svg" viewBox="0 0 92 92">
+                                    <circle class="gauge-track" cx="46" cy="46" r="40"></circle>
+                                    <circle id="ring-hum" class="gauge-fill" cx="46" cy="46" r="40" stroke="#0ea5e9"></circle>
                                 </svg>
                                 <div class="gauge-center">
-                                    <span id="sensor-humidity" class="gauge-num">0%</span>
+                                    <span id="val-hum" class="gauge-num">0%</span>
                                     <span class="gauge-unit">REL RH</span>
                                 </div>
                             </div>
-                            <span class="gauge-sub">Moisture Level</span>
+                            <div class="gauge-sub">Moisture Level</div>
                         </div>
 
                         <div class="gauge-tile">
-                            <span class="gauge-title">Forward Range</span>
+                            <div class="gauge-title">Forward Range</div>
                             <div class="gauge-ring-wrap">
-                                <svg class="gauge-svg" viewBox="0 0 96 96">
-                                    <circle class="gauge-track" cx="48" cy="48" r="40"></circle>
-                                    <circle id="ring-distance" class="gauge-fill" cx="48" cy="48" r="40" stroke="#059669"></circle>
+                                <svg class="gauge-svg" viewBox="0 0 92 92">
+                                    <circle class="gauge-track" cx="46" cy="46" r="40"></circle>
+                                    <circle id="ring-dist" class="gauge-fill" cx="46" cy="46" r="40" stroke="#2563eb"></circle>
                                 </svg>
                                 <div class="gauge-center">
-                                    <span id="sensor-distance" class="gauge-num">0</span>
+                                    <span id="val-dist" class="gauge-num">0</span>
                                     <span class="gauge-unit">CM</span>
                                 </div>
                             </div>
-                            <span class="gauge-sub">HC-SR04 Sonar</span>
+                            <div class="gauge-sub">HC-SR04 Sonar</div>
                         </div>
                     </div>
                 </div>
             </section>
         </div>
 
-        <!-- Recent Fire & Gas Detection History Log -->
+        <!-- INCIDENT LOG -->
         <section class="card section-gap">
             <div class="card-head">
-                <div class="card-title">
-                    <i class="fa-solid fa-clock-rotate-left" style="color: var(--flame-primary);"></i>
-                    <span>Recent Fire & Gas Detection History</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 0.6rem;">
-                    <span id="history-count" class="chip">0 EVENTS</span>
-                    <button class="pill-btn" style="padding: 0.3rem 0.75rem; font-size: 0.72rem;" onclick="clearHistory()">Clear Log</button>
-                </div>
+                <div class="card-title"><i class="fa-solid fa-clock-rotate-left" style="color: var(--flame-primary);"></i> Hazard Incident History</div>
+                <button class="pill-btn" onclick="clearHistory()">Clear Log</button>
             </div>
-
-            <div id="history-table-wrap" class="history-table-wrap" style="display: none;">
+            <div class="history-table-wrap">
                 <table>
                     <thead>
                         <tr>
-                            <th>Detected At</th>
-                            <th>Trigger Source</th>
+                            <th>Timestamp</th>
+                            <th>Trigger</th>
+                            <th>Mode</th>
                             <th>Gas (PPM)</th>
                             <th>Temp (°C)</th>
                             <th>Range (cm)</th>
-                            <th>Active Mode</th>
-                            <th>Evidence</th>
                         </tr>
                     </thead>
-                    <tbody id="history-tbody"></tbody>
+                    <tbody id="history-body">
+                        <tr><td colspan="6" class="empty-state">No fire or gas incidents recorded yet.</td></tr>
+                    </tbody>
                 </table>
-            </div>
-            <div id="no-history-placeholder" class="empty-state">
-                No fire or gas hazard events detected yet. Every detection timestamp and sensor reading will appear here automatically.
-            </div>
-        </section>
-
-        <!-- Captured Snapshot Gallery -->
-        <section class="card section-gap">
-            <div class="card-head">
-                <div class="card-title">
-                    <i class="fa-solid fa-images" style="color: var(--cobalt);"></i>
-                    <span>Captured Incident Snapshots</span>
-                </div>
-                <span id="incident-count" class="chip">0 SNAPSHOTS</span>
-            </div>
-
-            <div id="snapshot-grid" class="snapshot-grid" style="display: none;"></div>
-            <div id="no-incidents-placeholder" class="empty-state">
-                No camera snapshots captured yet (snapshots save automatically when ESP32-CAM is streaming during a fire/gas event).
             </div>
         </section>
 
     </main>
 
-    <audio id="siren-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-84.wav" loop></audio>
-
     <script>
-        let alarmSounded = false;
-        let audioAllowed = false;
-        let currentMode = 'auto_fire';
-        let manualPumpOn = false;
         const CIRCUMFERENCE = 251.2;
+        let currentMode = "auto_fire";
+        let activeDriveCmd = "stop";
+        let stopTimer = null;
+        let isPumpOn = false;
+        let audioEnabled = false;
+        let audioCtx = null;
 
-        const MODE_INFO = {
-            auto_fire: {
-                label: 'MODE: FIRE-HUNTER',
-                desc: 'Fire-Hunter Mode: Automatically detects flame/gas, steers toward hazard, and activates water pump.'
-            },
-            free_roam: {
-                label: 'MODE: FREE ROAM',
-                desc: 'Free Roam Mode: Vehicle patrols autonomously while avoiding obstacles using HC-SR04 sonar.'
-            },
-            manual: {
-                label: 'MODE: MANUAL DRIVE',
-                desc: 'Manual Drive Mode: Full operator control via D-Pad / WASD keys, nozzle servo slider, and pump switch.'
-            }
+        const MODE_DESCRIPTIONS = {
+            auto_fire: "Fire-Hunter Mode: Automatically detects flame/gas, steers toward hazard, and activates water pump.",
+            free_roam: "Free Roam Mode: Autonomous obstacle-avoidance patrol using HC-SR04 ultrasonic sonar.",
+            manual: "Manual Drive Mode: Direct D-Pad / WASD steering, nozzle servo aim, and manual water pump control."
         };
 
-        function setGauge(ringId, value, maxVal, colorOverride = null) {
-            const circle = document.getElementById(ringId);
-            if (!circle) return;
-            const pct = Math.max(0, Math.min(value, maxVal)) / maxVal;
-            circle.style.strokeDashoffset = CIRCUMFERENCE * (1 - pct);
-            if (colorOverride) circle.style.stroke = colorOverride;
+        function postControl(payload) {
+            fetch("/set_control", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
         }
 
-        function applyModeUI(mode) {
-            currentMode = mode;
-            document.getElementById('btn-mode-auto_fire').className = 'mode-btn' + (mode === 'auto_fire' ? ' active-fire-mode' : '');
-            document.getElementById('btn-mode-free_roam').className = 'mode-btn' + (mode === 'free_roam' ? ' active-roam-mode' : '');
-            document.getElementById('btn-mode-manual').className = 'mode-btn' + (mode === 'manual' ? ' active-manual-mode' : '');
+        function setMode(newMode) {
+            currentMode = newMode;
+            document.getElementById("mode-description").textContent = MODE_DESCRIPTIONS[newMode] || "";
+            document.getElementById("active-mode-chip").textContent = "MODE: " + newMode.toUpperCase();
 
-            document.getElementById('mode-description').innerText = MODE_INFO[mode].desc;
-            document.getElementById('hud-mode-tag').innerText = MODE_INFO[mode].label;
+            document.getElementById("btn-mode-auto_fire").className = "mode-btn" + (newMode === "auto_fire" ? " active-fire-mode" : "");
+            document.getElementById("btn-mode-free_roam").className = "mode-btn" + (newMode === "free_roam" ? " active-roam-mode" : "");
+            document.getElementById("btn-mode-manual").className = "mode-btn" + (newMode === "manual" ? " active-manual-mode" : "");
 
-            const manualBox = document.getElementById('manual-console');
-            if (mode === 'manual') {
-                manualBox.classList.add('visible');
+            const consoleEl = document.getElementById("manual-console");
+            if (newMode === "manual") {
+                consoleEl.classList.add("visible");
             } else {
-                manualBox.classList.remove('visible');
+                consoleEl.classList.remove("visible");
+                isPumpOn = false;
+                activeDriveCmd = "stop";
+                updatePumpUI();
+            }
+
+            postControl({ mode: newMode });
+        }
+
+        function sendDrive(cmd, immediateStop = false) {
+            clearTimeout(stopTimer);
+
+            if (cmd === "stop") {
+                if (immediateStop) {
+                    activeDriveCmd = "stop";
+                    document.getElementById("hud-cmd").textContent = "CMD: STOP";
+                    postControl({ mode: "manual", manual_cmd: "stop" });
+                    return;
+                }
+                // Hold active drive command for 850ms so Pico W's 700ms Render poll always catches taps
+                stopTimer = setTimeout(() => {
+                    activeDriveCmd = "stop";
+                    document.getElementById("hud-cmd").textContent = "CMD: STOP";
+                    postControl({ mode: "manual", manual_cmd: "stop" });
+                }, 850);
+                return;
+            }
+
+            if (activeDriveCmd === cmd) return;
+            activeDriveCmd = cmd;
+            document.getElementById("hud-cmd").textContent = "CMD: " + cmd.toUpperCase();
+            postControl({ mode: "manual", manual_cmd: cmd });
+        }
+
+        function togglePump() {
+            isPumpOn = !isPumpOn;
+            updatePumpUI();
+            postControl({ mode: "manual", pump_manual: isPumpOn });
+        }
+
+        function updatePumpUI() {
+            const btn = document.getElementById("btn-pump");
+            const txt = document.getElementById("pump-btn-text");
+            if (isPumpOn) {
+                btn.classList.add("spraying");
+                txt.textContent = "Water Pump: ON (SPRAYING)";
+            } else {
+                btn.classList.remove("spraying");
+                txt.textContent = "Water Pump: OFF";
             }
         }
 
-        async function setMode(mode) {
-            applyModeUI(mode);
-            await fetch('/set_control', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ mode })
-            });
+        function updateServoLabel(val) {
+            document.getElementById("servo-val-label").textContent = val + "°";
         }
 
-        async function sendDrive(cmd) {
-            if (currentMode !== 'manual') return;
-            await fetch('/set_control', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ manual_cmd: cmd })
-            });
+        function sendServo(val) {
+            postControl({ mode: "manual", servo_angle: parseInt(val, 10) });
         }
 
-        async function toggleManualPump() {
-            manualPumpOn = !manualPumpOn;
-            const btn = document.getElementById('pump-toggle-btn');
-            btn.className = 'pump-btn' + (manualPumpOn ? ' spraying' : '');
-            btn.innerHTML = manualPumpOn
-                ? '<i class="fa-solid fa-faucet-drip"></i> Water Pump: SPRAYING'
-                : '<i class="fa-solid fa-faucet-drip"></i> Water Pump: OFF';
-
-            await fetch('/set_control', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ pump_manual: manualPumpOn })
-            });
+        function clearHistory() {
+            fetch("/clear_history", { method: "POST" }).then(() => pollDashboard());
         }
-
-        async function setServo(angle) {
-            document.getElementById('servo-label').innerText = angle + '°';
-            await fetch('/set_control', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ servo_angle: Number(angle) })
-            });
-        }
-
-        async function clearHistory() {
-            await fetch('/clear_history', { method: 'POST' });
-            fetchUpdate();
-        }
-
-        // Keyboard WASD / Arrow support when in Manual Mode
-        const keyMap = { ArrowUp: 'forward', w: 'forward', W: 'forward', ArrowDown: 'backward', s: 'backward', S: 'backward', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
-        let activeKey = null;
-        document.addEventListener('keydown', (e) => {
-            if (currentMode !== 'manual' || !keyMap[e.key] || activeKey === e.key) return;
-            activeKey = e.key;
-            const cmd = keyMap[e.key];
-            const el = document.getElementById('key-' + cmd);
-            if (el) el.classList.add('pressed');
-            sendDrive(cmd);
-        });
-        document.addEventListener('keyup', (e) => {
-            if (currentMode !== 'manual' || !keyMap[e.key]) return;
-            const cmd = keyMap[e.key];
-            const el = document.getElementById('key-' + cmd);
-            if (el) el.classList.remove('pressed');
-            activeKey = null;
-            sendDrive('stop');
-        });
 
         function toggleAudio() {
-            const btn = document.getElementById('audio-toggle');
-            const sound = document.getElementById('siren-sound');
-            audioAllowed = !audioAllowed;
-            if (audioAllowed) {
-                btn.classList.add('audio-on');
-                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Siren Armed';
-                sound.play().then(() => sound.pause()).catch(() => {});
+            audioEnabled = !audioEnabled;
+            const btn = document.getElementById("audio-toggle");
+            if (audioEnabled) {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                btn.classList.add("audio-on");
+                btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Siren Audio Armed';
             } else {
-                btn.classList.remove('audio-on');
+                btn.classList.remove("audio-on");
                 btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i> Enable Siren Audio';
-                sound.pause();
             }
         }
 
-        function triggerAlarm(flameActive, gasHigh) {
-            const sound = document.getElementById('siren-sound');
-            const banner = document.getElementById('danger-banner');
-            const bannerText = document.getElementById('danger-banner-text');
-            const hero = document.getElementById('flame-hero');
-            const flameVal = document.getElementById('sensor-flame');
-            const flameDesc = document.getElementById('flame-desc');
-            const flameIcon = document.getElementById('flame-icon');
-
-            const anyHazard = flameActive || gasHigh;
-
-            if (anyHazard) {
-                document.body.classList.add('hazard-mode');
-                banner.style.display = 'flex';
-                bannerText.innerText = flameActive
-                    ? 'CRITICAL HAZARD: ACTIVE IR FLAME DETECTED — INCIDENT & TIMESTAMP LOGGED'
-                    : 'GAS HAZARD: SMOKE / GAS LEVEL EXCEEDED 500 PPM — INCIDENT LOGGED';
-
-                if (flameActive) {
-                    hero.classList.add('active-fire');
-                    flameVal.innerText = 'FIRE DETECTED';
-                    flameDesc.innerText = 'Infrared flame signature active';
-                    flameIcon.className = 'fa-solid fa-fire-flame-curved';
-                }
-
-                if (audioAllowed && !alarmSounded) {
-                    sound.play().catch(() => {});
-                    alarmSounded = true;
-                }
-            } else {
-                document.body.classList.remove('hazard-mode');
-                banner.style.display = 'none';
-                hero.classList.remove('active-fire');
-                flameVal.innerText = 'ALL CLEAR';
-                flameDesc.innerText = 'No infrared flame signature detected';
-                flameIcon.className = 'fa-solid fa-shield-halved';
-
-                sound.pause();
-                sound.currentTime = 0;
-                alarmSounded = false;
-            }
+        function playBeep() {
+            if (!audioEnabled || !audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.18);
         }
 
-        async function fetchUpdate() {
+        function setGauge(ringId, value, maxVal, color) {
+            const ring = document.getElementById(ringId);
+            const pct = Math.max(0, Math.min(1, value / maxVal));
+            ring.style.strokeDashoffset = CIRCUMFERENCE * (1 - pct);
+            if (color) ring.setAttribute("stroke", color);
+        }
+
+        // Keyboard WASD / Arrow support in Manual Mode
+        document.addEventListener("keydown", (e) => {
+            if (currentMode !== "manual" || e.repeat) return;
+            const k = e.key.toLowerCase();
+            if (k === "w" || e.key === "ArrowUp") sendDrive("forward");
+            else if (k === "s" || e.key === "ArrowDown") sendDrive("backward");
+            else if (k === "a" || e.key === "ArrowLeft") sendDrive("left");
+            else if (k === "d" || e.key === "ArrowRight") sendDrive("right");
+            else if (k === " ") { e.preventDefault(); sendDrive("stop", true); }
+        });
+
+        document.addEventListener("keyup", (e) => {
+            if (currentMode !== "manual") return;
+            const k = e.key.toLowerCase();
+            if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
+                sendDrive("stop");
+            }
+        });
+
+        async function pollDashboard() {
             try {
-                const response = await fetch('/get_data');
-                const data = await response.json();
+                const res = await fetch("/get_data");
+                const data = await res.json();
+                const s = data.sensors || {};
+                const ctrl = data.control || {};
 
-                if (data.control && data.control.mode !== currentMode) {
-                    applyModeUI(data.control.mode);
+                // Sync badge
+                const badge = document.getElementById("sync-badge");
+                if (s.last_updated && s.last_updated !== "Waiting for rover...") {
+                    badge.classList.add("live");
+                    badge.innerHTML = `<span class="pulse-dot"></span><span>SYNC: ${s.last_updated}</span>`;
+                    document.getElementById("hud-clock").textContent = s.last_updated;
                 }
 
-                const syncBadge = document.getElementById('sync-badge');
-                const hudClock = document.getElementById('hud-clock');
-                if (data.sensors.last_updated && data.sensors.last_updated !== 'Waiting for rover...') {
-                    syncBadge.className = 'sync-pill live';
-                    syncBadge.innerHTML = `<span class="pulse-dot"></span><span>SYNC: ${data.sensors.last_updated}</span>`;
-                    hudClock.innerText = data.sensors.last_updated;
+                // Gauges
+                const gas = Number(s.gas || 0);
+                const temp = Number(s.temperature || 0);
+                const hum = Number(s.humidity || 0);
+                const dist = Number(s.distance || 0);
+
+                document.getElementById("val-gas").textContent = gas;
+                document.getElementById("val-temp").textContent = Math.round(temp) + "°";
+                document.getElementById("val-hum").textContent = Math.round(hum) + "%";
+                document.getElementById("val-dist").textContent = dist.toFixed(1);
+                document.getElementById("hud-range").textContent = `RANGE: ${dist.toFixed(1)} CM`;
+
+                setGauge("ring-gas", gas, 1000, gas >= 500 ? "#dc2626" : "#059669");
+                setGauge("ring-temp", temp, 60, "#f97316");
+                setGauge("ring-hum", hum, 100, "#0ea5e9");
+                setGauge("ring-dist", Math.min(dist, 150), 150, dist > 0 && dist < 20 ? "#dc2626" : "#2563eb");
+
+                // Flame & Hazard State
+                const flameHero = document.getElementById("flame-card");
+                const banner = document.getElementById("danger-banner");
+                const isHazard = Boolean(s.flame) || gas >= 500;
+
+                if (s.flame) {
+                    flameHero.classList.add("active-fire");
+                    document.getElementById("flame-text").textContent = "FIRE DETECTED";
+                    document.getElementById("flame-sub").textContent = "Infrared flame signature active";
+                    document.getElementById("flame-icon").className = "fa-solid fa-fire";
+                } else {
+                    flameHero.classList.remove("active-fire");
+                    document.getElementById("flame-text").textContent = "CLEAR";
+                    document.getElementById("flame-sub").textContent = "No infrared fire signature detected";
+                    document.getElementById("flame-icon").className = "fa-solid fa-shield-check";
                 }
 
-                const gas = Number(data.sensors.gas) || 0;
-                const temp = Number(data.sensors.temperature) || 0;
-                const hum = Number(data.sensors.humidity) || 0;
-                const dist = Number(data.sensors.distance) || 0;
+                if (isHazard) {
+                    document.body.classList.add("hazard-mode");
+                    banner.style.display = "flex";
+                    playBeep();
+                } else {
+                    document.body.classList.remove("hazard-mode");
+                    banner.style.display = "none";
+                }
 
-                document.getElementById('sensor-gas').innerText = gas;
-                setGauge('ring-gas', gas, 1000, gas >= 500 ? '#dc2626' : '#2563eb');
+                // Sync Mode UI if changed externally
+                if (ctrl.mode && ctrl.mode !== currentMode) {
+                    setMode(ctrl.mode);
+                }
 
-                document.getElementById('sensor-temp').innerText = temp + '°';
-                setGauge('ring-temp', temp, 80, temp > 45 ? '#dc2626' : '#f97316');
-
-                document.getElementById('sensor-humidity').innerText = hum + '%';
-                setGauge('ring-humidity', hum, 100, '#0891b2');
-
-                document.getElementById('sensor-distance').innerText = dist;
-                const closeObstacle = dist > 0 && dist < 20;
-                setGauge('ring-distance', dist, 200, closeObstacle ? '#ff4d2d' : '#059669');
-                document.getElementById('hud-clearance').innerText = closeObstacle ? `WARN: ${dist} CM` : `RANGE: ${dist} CM`;
-
-                triggerAlarm(data.sensors.flame, gas >= 500);
-
-                // History Table
-                const histWrap = document.getElementById('history-table-wrap');
-                const histEmpty = document.getElementById('no-history-placeholder');
-                const histBody = document.getElementById('history-tbody');
-                const histCount = document.getElementById('history-count');
-
-                if (data.history && data.history.length > 0) {
-                    histWrap.style.display = 'block';
-                    histEmpty.style.display = 'none';
-                    histCount.innerText = `${data.history.length} EVENT${data.history.length > 1 ? 'S' : ''}`;
-                    histBody.innerHTML = data.history.map(item => `
+                // Incident History Table
+                const tbody = document.getElementById("history-body");
+                const hist = data.history || [];
+                if (hist.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No fire or gas incidents recorded yet.</td></tr>';
+                } else {
+                    tbody.innerHTML = hist.map(item => `
                         <tr>
-                            <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">${item.time}</td>
+                            <td style="font-family:'JetBrains Mono',monospace;">${item.time}</td>
                             <td><span class="tag-danger">${item.trigger}</span></td>
-                            <td>${item.gas} PPM</td>
+                            <td>${(item.mode || "").toUpperCase()}</td>
+                            <td>${item.gas}</td>
                             <td>${item.temperature}°C</td>
                             <td>${item.distance} cm</td>
-                            <td style="text-transform: uppercase; font-size: 0.75rem; font-weight: 700;">${item.mode.replace('_', ' ')}</td>
-                            <td>${item.snapshot ? `<a href="${item.snapshot}" target="_blank" style="color: var(--cobalt); font-weight: 600;">View Photo</a>` : '<span style="color: var(--ink-muted);">No Cam Frame</span>'}</td>
                         </tr>
-                    `).join('');
-                } else {
-                    histWrap.style.display = 'none';
-                    histEmpty.style.display = 'block';
-                    histCount.innerText = '0 EVENTS';
-                }
-
-                // Snapshot Gallery
-                const grid = document.getElementById('snapshot-grid');
-                const placeholder = document.getElementById('no-incidents-placeholder');
-                const counter = document.getElementById('incident-count');
-
-                if (data.snapshots && data.snapshots.length > 0) {
-                    placeholder.style.display = 'none';
-                    grid.style.display = 'grid';
-                    counter.innerText = `${data.snapshots.length} SNAPSHOT${data.snapshots.length > 1 ? 'S' : ''}`;
-                    grid.innerHTML = data.snapshots.map(src => {
-                        const filename = src.substring(src.lastIndexOf('/') + 1);
-                        const parts = filename.replace('.jpg', '').split('_');
-                        const timeLabel = parts[2] ? `${parts[2].substring(0,2)}:${parts[2].substring(2,4)}:${parts[2].substring(4,6)}` : 'CAPTURED';
-                        return `
-                            <div class="snap-item" onclick="window.open('${src}', '_blank')">
-                                <img src="${src}" alt="Fire Evidence">
-                                <div class="snap-caption"><span>FIRE LOG</span><span>${timeLabel}</span></div>
-                            </div>
-                        `;
-                    }).join('');
-                } else {
-                    placeholder.style.display = 'block';
-                    grid.style.display = 'none';
-                    counter.innerText = '0 SNAPSHOTS';
+                    `).join("");
                 }
             } catch (err) {
-                console.warn('Dashboard poll error:', err);
+                console.error("Poll error:", err);
             }
         }
 
-        setInterval(fetchUpdate, 800);
-        fetchUpdate();
+        setInterval(pollDashboard, 750);
+        pollDashboard();
     </script>
 </body>
 </html>
