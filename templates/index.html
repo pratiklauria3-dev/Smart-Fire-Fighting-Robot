@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>PYRO-1 // Autonomous & Manual Fire Rover</title>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -23,7 +23,16 @@
             --shadow-card: 0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            overscroll-behavior-y: contain;
+        }
 
         body {
             font-family: 'Inter', sans-serif;
@@ -40,10 +49,10 @@
         body.hazard-mode { background-color: #fff1f2; }
 
         .topbar {
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border-subtle);
-            padding: 0.9rem 2rem;
+            padding: 0.85rem 1.5rem;
             position: sticky;
             top: 0;
             z-index: 50;
@@ -51,42 +60,41 @@
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 1rem;
+            gap: 0.75rem;
         }
 
-        .brand { display: flex; align-items: center; gap: 0.85rem; }
+        .brand { display: flex; align-items: center; gap: 0.75rem; }
 
         .brand-logo {
-            width: 42px; height: 42px; border-radius: 12px;
+            width: 40px; height: 40px; border-radius: 12px;
             background: var(--flame-gradient); color: #fff;
-            display: grid; place-items: center; font-size: 1.2rem;
+            display: grid; place-items: center; font-size: 1.15rem;
             box-shadow: 0 8px 18px rgba(255, 77, 45, 0.32);
         }
 
-        .brand-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.25rem; }
-        .brand-sub { font-size: 0.72rem; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+        .brand-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.15rem; }
+        .brand-sub { font-size: 0.68rem; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.8px; }
 
-        .nav-controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+        .nav-controls { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 
         .pill-btn {
             border: 1px solid var(--border-subtle);
             background: var(--surface);
             color: var(--ink-main);
-            font-weight: 600; font-size: 0.8rem;
-            padding: 0.5rem 1rem; border-radius: 999px;
-            cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem;
+            font-weight: 600; font-size: 0.78rem;
+            padding: 0.48rem 0.9rem; border-radius: 999px;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;
             transition: all 0.2s ease;
         }
 
-        .pill-btn:hover { transform: translateY(-1px); border-color: #cbd5e1; }
         .pill-btn.audio-on { background: var(--flame-gradient); color: #fff; border-color: transparent; }
 
         .sync-pill {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.74rem; font-weight: 700;
-            padding: 0.5rem 0.95rem; border-radius: 999px;
+            font-size: 0.72rem; font-weight: 700;
+            padding: 0.48rem 0.85rem; border-radius: 999px;
             background: var(--surface-soft); border: 1px solid var(--border-subtle);
-            color: var(--ink-muted); display: inline-flex; align-items: center; gap: 0.5rem;
+            color: var(--ink-muted); display: inline-flex; align-items: center; gap: 0.45rem;
         }
 
         .sync-pill.live { background: var(--safe-bg); border-color: #a7f3d0; color: var(--safe-emerald); }
@@ -94,13 +102,13 @@
         .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulseDot 1.6s infinite; }
         @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-        .dashboard-wrap { max-width: 1440px; margin: 0 auto; padding: 1.5rem 2rem 2.5rem; }
+        .dashboard-wrap { max-width: 1440px; margin: 0 auto; padding: 1.25rem 1.5rem 2.5rem; }
 
         .hazard-banner {
             display: none;
             background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
-            color: #fff; border-radius: 16px; padding: 1rem 1.5rem; margin-bottom: 1.5rem;
-            align-items: center; justify-content: space-between; gap: 1rem;
+            color: #fff; border-radius: 16px; padding: 0.9rem 1.25rem; margin-bottom: 1.25rem;
+            align-items: center; justify-content: space-between; gap: 0.75rem;
             box-shadow: 0 14px 30px -6px rgba(220, 38, 38, 0.45);
         }
 
@@ -108,35 +116,40 @@
             background: var(--surface);
             border: 1px solid var(--border-subtle);
             border-radius: 20px;
-            padding: 1rem 1.4rem;
-            margin-bottom: 1.5rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.25rem;
             box-shadow: var(--shadow-card);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 1rem;
+            gap: 0.9rem;
         }
 
-        .mode-buttons { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+        .mode-buttons { display: flex; gap: 0.55rem; flex-wrap: wrap; width: 100%; }
+
+        @media (min-width: 768px) {
+            .mode-buttons { width: auto; }
+        }
 
         .mode-btn {
+            flex: 1;
+            justify-content: center;
             border: 1px solid var(--border-subtle);
             background: var(--surface-soft);
             color: var(--ink-main);
-            padding: 0.65rem 1.15rem;
+            padding: 0.7rem 1rem;
             border-radius: 12px;
             font-family: 'Space Grotesk', sans-serif;
             font-weight: 700;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.45rem;
+            white-space: nowrap;
             transition: all 0.2s ease;
         }
-
-        .mode-btn:hover { border-color: #94a3b8; }
 
         .mode-btn.active-fire-mode {
             background: var(--flame-gradient);
@@ -162,7 +175,7 @@
         .bento-grid {
             display: grid;
             grid-template-columns: 1.35fr 1fr;
-            gap: 1.5rem;
+            gap: 1.25rem;
         }
 
         @media (max-width: 1024px) { .bento-grid { grid-template-columns: 1fr; } }
@@ -176,17 +189,17 @@
         }
 
         .card-head {
-            padding: 1.1rem 1.5rem;
+            padding: 1rem 1.25rem;
             border-bottom: 1px solid var(--border-subtle);
             display: flex; align-items: center; justify-content: space-between;
         }
 
-        .card-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 0.55rem; }
+        .card-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.92rem; display: flex; align-items: center; gap: 0.5rem; }
 
         .chip {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.7rem; font-weight: 700;
-            padding: 0.3rem 0.65rem; border-radius: 8px;
+            font-size: 0.68rem; font-weight: 700;
+            padding: 0.28rem 0.6rem; border-radius: 8px;
             background: var(--surface-soft); border: 1px solid var(--border-subtle);
             color: var(--ink-muted);
         }
@@ -200,16 +213,16 @@
         }
 
         .viewport-stream { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
-        .viewport-empty { position: absolute; z-index: 1; text-align: center; color: #cbd5e1; padding: 2rem; }
+        .viewport-empty { position: absolute; z-index: 1; text-align: center; color: #cbd5e1; padding: 1.5rem; }
 
         .radar-ring {
-            width: 68px; height: 68px; margin: 0 auto 1rem; border-radius: 50%;
+            width: 60px; height: 60px; margin: 0 auto 0.85rem; border-radius: 50%;
             background: rgba(255, 77, 45, 0.14); border: 1px solid rgba(255, 77, 45, 0.4);
-            display: grid; place-items: center; color: #ff6b4a; font-size: 1.5rem;
+            display: grid; place-items: center; color: #ff6b4a; font-size: 1.4rem;
         }
 
         .hud-overlay {
-            position: absolute; inset: 14px; z-index: 3; pointer-events: none;
+            position: absolute; inset: 12px; z-index: 3; pointer-events: none;
             display: flex; flex-direction: column; justify-content: space-between;
         }
 
@@ -218,106 +231,124 @@
         .hud-tag {
             background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(8px);
             color: #f8fafc; font-family: 'JetBrains Mono', monospace;
-            font-size: 0.7rem; font-weight: 700; padding: 0.35rem 0.7rem;
+            font-size: 0.68rem; font-weight: 700; padding: 0.32rem 0.65rem;
             border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15);
-            display: inline-flex; align-items: center; gap: 0.4rem;
+            display: inline-flex; align-items: center; gap: 0.38rem;
         }
 
         .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; animation: pulseDot 1s infinite; }
 
         .manual-console {
-            padding: 1.25rem 1.5rem;
+            padding: 1.25rem;
             background: #eff6ff;
             border-top: 1px solid #bfdbfe;
             display: none;
             align-items: center;
-            justify-content: space-between;
+            justify-content: space-around;
             flex-wrap: wrap;
             gap: 1.25rem;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
         }
 
         .manual-console.visible { display: flex; }
 
         .dpad {
             display: grid;
-            grid-template-columns: repeat(3, 52px);
-            grid-template-rows: repeat(3, 52px);
-            gap: 6px;
+            grid-template-columns: repeat(3, 56px);
+            grid-template-rows: repeat(3, 56px);
+            gap: 8px;
+            touch-action: none;
+        }
+
+        @media (max-width: 768px) {
+            .dpad {
+                grid-template-columns: repeat(3, 68px);
+                grid-template-rows: repeat(3, 68px);
+                gap: 10px;
+            }
         }
 
         .dpad-btn {
-            border: 1px solid #93c5fd;
+            border: 1.5px solid #93c5fd;
             background: #ffffff;
             color: #1e3a8a;
-            border-radius: 12px;
-            font-size: 1.1rem;
+            border-radius: 16px;
+            font-size: 1.25rem;
             cursor: pointer;
             display: grid;
             place-items: center;
-            box-shadow: 0 3px 8px rgba(30, 58, 138, 0.08);
+            box-shadow: 0 4px 10px rgba(30, 58, 138, 0.1);
+            -webkit-user-select: none;
             user-select: none;
+            -webkit-touch-callout: none;
             touch-action: none;
-            transition: all 0.1s ease;
+            transition: transform 0.08s ease, background-color 0.08s ease;
         }
 
         .dpad-btn:active, .dpad-btn.pressed {
             background: #2563eb;
             color: #ffffff;
-            transform: scale(0.95);
+            transform: scale(0.94);
         }
 
         .dpad-stop {
             background: #fee2e2;
             border-color: #fca5a5;
             color: #b91c1c;
-            font-size: 0.72rem;
+            font-size: 0.78rem;
             font-weight: 800;
         }
 
         .actuator-controls {
             display: flex;
             flex-direction: column;
-            gap: 0.85rem;
+            gap: 0.9rem;
             flex: 1;
-            min-width: 220px;
+            min-width: 240px;
+            max-width: 360px;
         }
 
         .slider-row {
             background: #ffffff;
             border: 1px solid #bfdbfe;
-            border-radius: 12px;
-            padding: 0.65rem 0.9rem;
+            border-radius: 14px;
+            padding: 0.8rem 1rem;
         }
 
         .slider-head {
             display: flex;
             justify-content: space-between;
-            font-size: 0.78rem;
+            font-size: 0.82rem;
             font-weight: 700;
             color: #1e3a8a;
-            margin-bottom: 0.4rem;
+            margin-bottom: 0.55rem;
         }
 
         .slider-row input[type="range"] {
             width: 100%;
+            height: 28px;
             accent-color: #2563eb;
             cursor: pointer;
+            touch-action: pan-x;
         }
 
         .pump-btn {
             border: none;
-            border-radius: 12px;
-            padding: 0.8rem 1.1rem;
+            border-radius: 14px;
+            padding: 0.95rem 1.2rem;
             font-family: 'Space Grotesk', sans-serif;
             font-weight: 700;
-            font-size: 0.86rem;
+            font-size: 0.92rem;
             cursor: pointer;
             background: #0284c7;
             color: #fff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
+            gap: 0.55rem;
             box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
             transition: all 0.15s ease;
         }
@@ -327,10 +358,10 @@
             box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
         }
 
-        .telemetry-body { padding: 1.35rem; display: flex; flex-direction: column; gap: 1rem; }
+        .telemetry-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
 
         .flame-hero {
-            border-radius: 16px; padding: 1.2rem 1.4rem;
+            border-radius: 16px; padding: 1.1rem 1.3rem;
             background: var(--safe-bg); border: 1px solid #a7f3d0;
             display: flex; align-items: center; justify-content: space-between;
             transition: all 0.3s ease;
@@ -338,63 +369,59 @@
 
         .flame-hero.active-fire { background: #fef2f2; border-color: #fecaca; }
 
-        .flame-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--ink-muted); }
-        .flame-status { font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--safe-emerald); line-height: 1.15; margin: 0.2rem 0; }
+        .flame-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--ink-muted); }
+        .flame-status { font-family: 'Space Grotesk', sans-serif; font-size: 1.65rem; font-weight: 700; color: var(--safe-emerald); line-height: 1.15; margin: 0.2rem 0; }
         .flame-hero.active-fire .flame-status { color: #dc2626; }
 
         .flame-badge-icon {
-            width: 52px; height: 52px; border-radius: 14px; background: #fff;
-            color: var(--safe-emerald); display: grid; place-items: center; font-size: 1.4rem;
+            width: 48px; height: 48px; border-radius: 14px; background: #fff;
+            color: var(--safe-emerald); display: grid; place-items: center; font-size: 1.3rem;
         }
 
         .flame-hero.active-fire .flame-badge-icon { background: #dc2626; color: #fff; }
 
-        .gauge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .gauge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; }
 
         .gauge-tile {
             background: var(--surface-soft); border: 1px solid var(--border-subtle);
-            border-radius: 16px; padding: 1rem; display: flex; flex-direction: column;
+            border-radius: 16px; padding: 0.9rem; display: flex; flex-direction: column;
             align-items: center; text-align: center;
         }
 
-        .gauge-ring-wrap { position: relative; width: 92px; height: 92px; margin: 0.4rem 0; }
-        .gauge-svg { width: 92px; height: 92px; transform: rotate(-90deg); }
+        .gauge-ring-wrap { position: relative; width: 88px; height: 88px; margin: 0.35rem 0; }
+        .gauge-svg { width: 88px; height: 88px; transform: rotate(-90deg); }
         .gauge-track { fill: none; stroke: #e2e8f0; stroke-width: 8; }
         .gauge-fill { fill: none; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 251.2; stroke-dashoffset: 251.2; transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease; }
         .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .gauge-num { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; line-height: 1; }
-        .gauge-unit { font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; font-weight: 700; color: var(--ink-muted); margin-top: 2px; }
-        .gauge-title { font-size: 0.76rem; font-weight: 700; }
-        .gauge-sub { font-size: 0.68rem; color: var(--ink-muted); }
+        .gauge-num { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700; line-height: 1; }
+        .gauge-unit { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 700; color: var(--ink-muted); margin-top: 2px; }
+        .gauge-title { font-size: 0.75rem; font-weight: 700; }
+        .gauge-sub { font-size: 0.66rem; color: var(--ink-muted); }
 
-        .section-gap { margin-top: 1.5rem; }
+        .section-gap { margin-top: 1.25rem; }
 
         .history-table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
         th {
-            text-align: left; padding: 0.85rem 1.4rem;
+            text-align: left; padding: 0.8rem 1.2rem;
             background: var(--surface-soft); border-bottom: 1px solid var(--border-subtle);
-            font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-muted);
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-muted);
         }
-        td { padding: 0.85rem 1.4rem; border-bottom: 1px solid var(--border-subtle); }
+        td { padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
         tr:last-child td { border-bottom: none; }
 
         .tag-danger {
             background: #fee2e2; color: #b91c1c;
-            font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
-            padding: 0.25rem 0.6rem; border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
+            padding: 0.22rem 0.55rem; border-radius: 6px;
         }
 
-        .snapshot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 1.1rem; padding: 1.4rem; }
-        .snap-item { position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-subtle); cursor: pointer; }
-        .snap-item img { width: 100%; height: 100%; object-fit: cover; }
-        .snap-caption {
-            position: absolute; bottom: 8px; left: 8px; right: 8px;
-            background: rgba(15, 23, 42, 0.8); color: #fff;
-            font-family: 'JetBrains Mono', monospace; font-size: 0.66rem;
-            padding: 0.3rem 0.55rem; border-radius: 8px; display: flex; justify-content: space-between;
+        .empty-state { padding: 2rem 1.25rem; text-align: center; color: var(--ink-muted); font-size: 0.82rem; }
+
+        @media (max-width: 600px) {
+            .topbar { padding: 0.75rem 1rem; }
+            .dashboard-wrap { padding: 1rem 0.9rem 2rem; }
         }
-        .empty-state { padding: 2.5rem 1.5rem; text-align: center; color: var(--ink-muted); font-size: 0.84rem; }
     </style>
 </head>
 <body>
@@ -422,7 +449,7 @@
     <main class="dashboard-wrap">
 
         <div id="danger-banner" class="hazard-banner">
-            <div style="display: flex; align-items: center; gap: 0.85rem; font-weight: 700;">
+            <div style="display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 0.88rem;">
                 <i class="fa-solid fa-triangle-exclamation fa-lg"></i>
                 <span id="danger-banner-text">CRITICAL HAZARD: ACTIVE FLAME / GAS DETECTED — INCIDENT LOGGED</span>
             </div>
@@ -431,23 +458,23 @@
 
         <section class="mode-bar">
             <div>
-                <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.95rem;">
+                <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.92rem;">
                     <i class="fa-solid fa-sliders" style="color: var(--flame-primary); margin-right: 6px;"></i> Rover Operating Mode
                 </div>
-                <div id="mode-description" style="font-size: 0.78rem; color: var(--ink-muted); margin-top: 2px;">
+                <div id="mode-description" style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 2px;">
                     Fire-Hunter Mode: Automatically detects flame/gas, steers toward hazard, and activates water pump.
                 </div>
             </div>
 
             <div class="mode-buttons">
                 <button id="btn-mode-auto_fire" class="mode-btn active-fire-mode" onclick="setMode('auto_fire')">
-                    <i class="fa-solid fa-fire-extinguisher"></i> Fire-Hunter Mode
+                    <i class="fa-solid fa-fire-extinguisher"></i> Fire-Hunter
                 </button>
                 <button id="btn-mode-free_roam" class="mode-btn" onclick="setMode('free_roam')">
-                    <i class="fa-solid fa-compass"></i> Free Roam Mode
+                    <i class="fa-solid fa-compass"></i> Free Roam
                 </button>
                 <button id="btn-mode-manual" class="mode-btn" onclick="setMode('manual')">
-                    <i class="fa-solid fa-gamepad"></i> Manual Drive Mode
+                    <i class="fa-solid fa-gamepad"></i> Manual Drive
                 </button>
             </div>
         </section>
@@ -465,7 +492,7 @@
                     <div class="viewport-empty">
                         <div class="radar-ring"><i class="fa-solid fa-satellite-dish"></i></div>
                         <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700;">Awaiting Optical Uplink</div>
-                        <div style="font-size: 0.78rem; color: #94a3b8; margin-top: 4px;">Camera stream activates automatically when ESP32-CAM posts frames to /upload_frame</div>
+                        <div style="font-size: 0.76rem; color: #94a3b8; margin-top: 4px;">Camera stream activates automatically when ESP32-CAM posts frames to /upload_frame</div>
                     </div>
 
                     <img id="cam-stream" class="viewport-stream" src="/video_feed" onerror="this.style.opacity='0'" onload="this.style.opacity='1'" alt="">
@@ -482,29 +509,45 @@
                     </div>
                 </div>
 
-                <!-- MANUAL CONSOLE (Visible in Manual Drive Mode) -->
-                <div id="manual-console" class="manual-console">
+                <!-- MANUAL CONSOLE (Mobile & Desktop Touch-Safe) -->
+                <div id="manual-console" class="manual-console" oncontextmenu="return false;">
                     <div>
-                        <div style="font-size: 0.72rem; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">
-                            Drive Pad (Hold or Tap / W-A-S-D)
+                        <div style="font-size: 0.7rem; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; text-align: center;">
+                            Drive Pad (Hold or Tap)
                         </div>
                         <div class="dpad">
                             <div></div>
-                            <button id="pad-forward" class="dpad-btn" onpointerdown="sendDrive('forward')" onpointerup="sendDrive('stop')" onpointerleave="sendDrive('stop')">
+                            <button id="pad-forward" class="dpad-btn" oncontextmenu="return false;"
+                                onpointerdown="handlePadDown(event, 'forward', this)"
+                                onpointerup="handlePadUp(this)"
+                                onpointercancel="handlePadUp(this)"
+                                onpointerleave="handlePadUp(this)">
                                 <i class="fa-solid fa-arrow-up"></i>
                             </button>
                             <div></div>
 
-                            <button id="pad-left" class="dpad-btn" onpointerdown="sendDrive('left')" onpointerup="sendDrive('stop')" onpointerleave="sendDrive('stop')">
+                            <button id="pad-left" class="dpad-btn" oncontextmenu="return false;"
+                                onpointerdown="handlePadDown(event, 'left', this)"
+                                onpointerup="handlePadUp(this)"
+                                onpointercancel="handlePadUp(this)"
+                                onpointerleave="handlePadUp(this)">
                                 <i class="fa-solid fa-arrow-left"></i>
                             </button>
-                            <button class="dpad-btn dpad-stop" onclick="sendDrive('stop', true)">STOP</button>
-                            <button id="pad-right" class="dpad-btn" onpointerdown="sendDrive('right')" onpointerup="sendDrive('stop')" onpointerleave="sendDrive('stop')">
+                            <button class="dpad-btn dpad-stop" oncontextmenu="return false;" onclick="sendDrive('stop', true)">STOP</button>
+                            <button id="pad-right" class="dpad-btn" oncontextmenu="return false;"
+                                onpointerdown="handlePadDown(event, 'right', this)"
+                                onpointerup="handlePadUp(this)"
+                                onpointercancel="handlePadUp(this)"
+                                onpointerleave="handlePadUp(this)">
                                 <i class="fa-solid fa-arrow-right"></i>
                             </button>
 
                             <div></div>
-                            <button id="pad-backward" class="dpad-btn" onpointerdown="sendDrive('backward')" onpointerup="sendDrive('stop')" onpointerleave="sendDrive('stop')">
+                            <button id="pad-backward" class="dpad-btn" oncontextmenu="return false;"
+                                onpointerdown="handlePadDown(event, 'backward', this)"
+                                onpointerup="handlePadUp(this)"
+                                onpointercancel="handlePadUp(this)"
+                                onpointerleave="handlePadUp(this)">
                                 <i class="fa-solid fa-arrow-down"></i>
                             </button>
                             <div></div>
@@ -539,7 +582,7 @@
                         <div>
                             <div class="flame-label">5-Channel IR Flame Array</div>
                             <div id="flame-text" class="flame-status">CLEAR</div>
-                            <div id="flame-sub" style="font-size: 0.78rem; color: var(--ink-muted);">No infrared fire signature detected</div>
+                            <div id="flame-sub" style="font-size: 0.76rem; color: var(--ink-muted);">No infrared fire signature detected</div>
                         </div>
                         <div class="flame-badge-icon">
                             <i id="flame-icon" class="fa-solid fa-shield-check"></i>
@@ -683,6 +726,21 @@
             postControl({ mode: newMode });
         }
 
+        function handlePadDown(e, cmd, btnEl) {
+            e.preventDefault();
+            if (btnEl && btnEl.setPointerCapture && e.pointerId !== undefined) {
+                try { btnEl.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            if (btnEl) btnEl.classList.add("pressed");
+            if (navigator.vibrate) navigator.vibrate(25);
+            sendDrive(cmd);
+        }
+
+        function handlePadUp(btnEl) {
+            if (btnEl) btnEl.classList.remove("pressed");
+            sendDrive("stop");
+        }
+
         function sendDrive(cmd, immediateStop = false) {
             clearTimeout(stopTimer);
 
@@ -693,7 +751,6 @@
                     postControl({ mode: "manual", manual_cmd: "stop" });
                     return;
                 }
-                // Hold active drive command for 850ms so Pico W's 700ms Render poll always catches taps
                 stopTimer = setTimeout(() => {
                     activeDriveCmd = "stop";
                     document.getElementById("hud-cmd").textContent = "CMD: STOP";
@@ -710,6 +767,7 @@
 
         function togglePump() {
             isPumpOn = !isPumpOn;
+            if (navigator.vibrate) navigator.vibrate(35);
             updatePumpUI();
             postControl({ mode: "manual", pump_manual: isPumpOn });
         }
@@ -771,7 +829,6 @@
             if (color) ring.setAttribute("stroke", color);
         }
 
-        // Keyboard WASD / Arrow support in Manual Mode
         document.addEventListener("keydown", (e) => {
             if (currentMode !== "manual" || e.repeat) return;
             const k = e.key.toLowerCase();
@@ -797,7 +854,6 @@
                 const s = data.sensors || {};
                 const ctrl = data.control || {};
 
-                // Sync badge
                 const badge = document.getElementById("sync-badge");
                 if (s.last_updated && s.last_updated !== "Waiting for rover...") {
                     badge.classList.add("live");
@@ -805,7 +861,6 @@
                     document.getElementById("hud-clock").textContent = s.last_updated;
                 }
 
-                // Gauges
                 const gas = Number(s.gas || 0);
                 const temp = Number(s.temperature || 0);
                 const hum = Number(s.humidity || 0);
@@ -822,7 +877,6 @@
                 setGauge("ring-hum", hum, 100, "#0ea5e9");
                 setGauge("ring-dist", Math.min(dist, 150), 150, dist > 0 && dist < 20 ? "#dc2626" : "#2563eb");
 
-                // Flame & Hazard State
                 const flameHero = document.getElementById("flame-card");
                 const banner = document.getElementById("danger-banner");
                 const isHazard = Boolean(s.flame) || gas >= 500;
@@ -848,12 +902,10 @@
                     banner.style.display = "none";
                 }
 
-                // Sync Mode UI if changed externally
                 if (ctrl.mode && ctrl.mode !== currentMode) {
                     setMode(ctrl.mode);
                 }
 
-                // Incident History Table
                 const tbody = document.getElementById("history-body");
                 const hist = data.history || [];
                 if (hist.length === 0) {
