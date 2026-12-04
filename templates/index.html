@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>PYRO-1 // Autonomous & Manual Fire Rover</title>
+    <title>PYRO-1 // Autonomous Dual-Board Fire Rover</title>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -98,7 +98,6 @@
         }
 
         .sync-pill.live { background: var(--safe-bg); border-color: #a7f3d0; color: var(--safe-emerald); }
-
         .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulseDot 1.6s infinite; }
         @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
@@ -111,6 +110,50 @@
             align-items: center; justify-content: space-between; gap: 0.75rem;
             box-shadow: 0 14px 30px -6px rgba(220, 38, 38, 0.45);
         }
+
+        /* TOP 3 BRIDGE STATUS CARDS */
+        .status-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        @media (max-width: 820px) { .status-strip { grid-template-columns: 1fr; } }
+
+        .status-card {
+            background: var(--surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 1rem 1.25rem;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.25s ease;
+        }
+
+        .status-card.state-aligned { background: #fffbeb; border-color: #fde68a; }
+        .status-card.state-confirmed { background: #fef2f2; border-color: #fecaca; }
+        .status-card.state-spraying { background: #eff6ff; border-color: #93c5fd; }
+
+        .status-kicker { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--ink-muted); }
+        .status-value { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; margin-top: 2px; }
+
+        .badge-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-subtle);
+            color: var(--ink-muted);
+        }
+
+        .badge-pill.warn { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+        .badge-pill.danger { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+        .badge-pill.active-spray { background: #dbeafe; border-color: #60a5fa; color: #1d4ed8; }
 
         .mode-bar {
             background: var(--surface);
@@ -127,10 +170,7 @@
         }
 
         .mode-buttons { display: flex; gap: 0.55rem; flex-wrap: wrap; width: 100%; }
-
-        @media (min-width: 768px) {
-            .mode-buttons { width: auto; }
-        }
+        @media (min-width: 768px) { .mode-buttons { width: auto; } }
 
         .mode-btn {
             flex: 1;
@@ -151,26 +191,9 @@
             transition: all 0.2s ease;
         }
 
-        .mode-btn.active-fire-mode {
-            background: var(--flame-gradient);
-            color: #fff;
-            border-color: transparent;
-            box-shadow: 0 8px 20px rgba(255, 77, 45, 0.3);
-        }
-
-        .mode-btn.active-roam-mode {
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-            color: #fff;
-            border-color: transparent;
-            box-shadow: 0 8px 20px rgba(5, 150, 105, 0.28);
-        }
-
-        .mode-btn.active-manual-mode {
-            background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
-            color: #fff;
-            border-color: transparent;
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
-        }
+        .mode-btn.active-fire-mode { background: var(--flame-gradient); color: #fff; border-color: transparent; }
+        .mode-btn.active-roam-mode { background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #fff; border-color: transparent; }
+        .mode-btn.active-manual-mode { background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%); color: #fff; border-color: transparent; }
 
         .bento-grid {
             display: grid;
@@ -212,7 +235,15 @@
             overflow: hidden;
         }
 
-        .viewport-stream { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
+        .viewport-stream {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
         .viewport-empty { position: absolute; z-index: 1; text-align: center; color: #cbd5e1; padding: 1.5rem; }
 
         .radar-ring {
@@ -229,7 +260,7 @@
         .hud-row { display: flex; justify-content: space-between; align-items: center; }
 
         .hud-tag {
-            background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(8px);
+            background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px);
             color: #f8fafc; font-family: 'JetBrains Mono', monospace;
             font-size: 0.68rem; font-weight: 700; padding: 0.32rem 0.65rem;
             border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15);
@@ -285,22 +316,10 @@
             user-select: none;
             -webkit-touch-callout: none;
             touch-action: none;
-            transition: transform 0.08s ease, background-color 0.08s ease;
         }
 
-        .dpad-btn:active, .dpad-btn.pressed {
-            background: #2563eb;
-            color: #ffffff;
-            transform: scale(0.94);
-        }
-
-        .dpad-stop {
-            background: #fee2e2;
-            border-color: #fca5a5;
-            color: #b91c1c;
-            font-size: 0.78rem;
-            font-weight: 800;
-        }
+        .dpad-btn:active, .dpad-btn.pressed { background: #2563eb; color: #ffffff; transform: scale(0.94); }
+        .dpad-stop { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; font-size: 0.78rem; font-weight: 800; }
 
         .actuator-controls {
             display: flex;
@@ -327,13 +346,7 @@
             margin-bottom: 0.55rem;
         }
 
-        .slider-row input[type="range"] {
-            width: 100%;
-            height: 28px;
-            accent-color: #2563eb;
-            cursor: pointer;
-            touch-action: pan-x;
-        }
+        .slider-row input[type="range"] { width: 100%; height: 28px; accent-color: #2563eb; cursor: pointer; touch-action: pan-x; }
 
         .pump-btn {
             border: none;
@@ -349,36 +362,48 @@
             align-items: center;
             justify-content: center;
             gap: 0.55rem;
-            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
-            transition: all 0.15s ease;
         }
 
-        .pump-btn.spraying {
-            background: #dc2626;
-            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
-        }
+        .pump-btn.spraying { background: #dc2626; }
 
         .telemetry-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
 
-        .flame-hero {
-            border-radius: 16px; padding: 1.1rem 1.3rem;
-            background: var(--safe-bg); border: 1px solid #a7f3d0;
-            display: flex; align-items: center; justify-content: space-between;
-            transition: all 0.3s ease;
+        .intensity-card {
+            border-radius: 16px;
+            padding: 1.1rem 1.3rem;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-subtle);
         }
 
-        .flame-hero.active-fire { background: #fef2f2; border-color: #fecaca; }
-
-        .flame-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--ink-muted); }
-        .flame-status { font-family: 'Space Grotesk', sans-serif; font-size: 1.65rem; font-weight: 700; color: var(--safe-emerald); line-height: 1.15; margin: 0.2rem 0; }
-        .flame-hero.active-fire .flame-status { color: #dc2626; }
-
-        .flame-badge-icon {
-            width: 48px; height: 48px; border-radius: 14px; background: #fff;
-            color: var(--safe-emerald); display: grid; place-items: center; font-size: 1.3rem;
+        .intensity-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 0.6rem;
         }
 
-        .flame-hero.active-fire .flame-badge-icon { background: #dc2626; color: #fff; }
+        .intensity-pct {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--ink-main);
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10b981 0%, #f59e0b 50%, #dc2626 100%);
+            transition: width 0.4s ease;
+        }
 
         .gauge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; }
 
@@ -391,15 +416,33 @@
         .gauge-ring-wrap { position: relative; width: 88px; height: 88px; margin: 0.35rem 0; }
         .gauge-svg { width: 88px; height: 88px; transform: rotate(-90deg); }
         .gauge-track { fill: none; stroke: #e2e8f0; stroke-width: 8; }
-        .gauge-fill { fill: none; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 251.2; stroke-dashoffset: 251.2; transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease; }
+        .gauge-fill { fill: none; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 251.2; stroke-dashoffset: 251.2; transition: stroke-dashoffset 0.5s ease, stroke 0.3s ease; }
         .gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .gauge-num { font-family: 'Space Grotesk', sans-serif; font-size: 1.25rem; font-weight: 700; line-height: 1; }
-        .gauge-unit { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 700; color: var(--ink-muted); margin-top: 2px; }
+        .gauge-num { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 700; line-height: 1; }
+        .gauge-unit { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; font-weight: 700; color: var(--ink-muted); margin-top: 2px; }
         .gauge-title { font-size: 0.75rem; font-weight: 700; }
         .gauge-sub { font-size: 0.66rem; color: var(--ink-muted); }
 
-        .section-gap { margin-top: 1.25rem; }
+        .flame-array-box {
+            background: var(--surface-soft);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 0.85rem 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
 
+        .ch-dots { display: flex; gap: 0.4rem; }
+        .ch-dot {
+            width: 26px; height: 26px; border-radius: 8px;
+            background: #e2e8f0; color: var(--ink-muted);
+            font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
+            display: grid; place-items: center;
+        }
+        .ch-dot.active { background: #dc2626; color: #fff; }
+
+        .section-gap { margin-top: 1.25rem; }
         .history-table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
         th {
@@ -417,11 +460,6 @@
         }
 
         .empty-state { padding: 2rem 1.25rem; text-align: center; color: var(--ink-muted); font-size: 0.82rem; }
-
-        @media (max-width: 600px) {
-            .topbar { padding: 0.75rem 1rem; }
-            .dashboard-wrap { padding: 1rem 0.9rem 2rem; }
-        }
     </style>
 </head>
 <body>
@@ -431,7 +469,7 @@
             <div class="brand-logo"><i class="fa-solid fa-fire-flame-curved"></i></div>
             <div>
                 <div class="brand-title">PYRO-1 FIRE ROVER</div>
-                <div class="brand-sub">Multi-Mode Autonomous & Manual Dispatch</div>
+                <div class="brand-sub">Pico 2 W + ESP32-S3 CAM Wi-Fi Bridge</div>
             </div>
         </div>
 
@@ -451,10 +489,37 @@
         <div id="danger-banner" class="hazard-banner">
             <div style="display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 0.88rem;">
                 <i class="fa-solid fa-triangle-exclamation fa-lg"></i>
-                <span id="danger-banner-text">CRITICAL HAZARD: ACTIVE FLAME / GAS DETECTED — INCIDENT LOGGED</span>
+                <span id="danger-banner-text">CRITICAL HAZARD: FLAME CONFIRMED BY CAMERA — PUMP ACTIVE</span>
             </div>
             <span class="chip" style="background: rgba(255,255,255,0.2); color: #fff; border: none;">ACTIVE ALERT</span>
         </div>
+
+        <!-- TOP 3 BRIDGE STATUS CARDS -->
+        <section class="status-strip">
+            <div id="card-aligned" class="status-card">
+                <div>
+                    <div class="status-kicker">Rover Nozzle Alignment (90° Turn)</div>
+                    <div id="txt-aligned" class="status-value">SCANNING</div>
+                </div>
+                <span id="badge-aligned" class="badge-pill">ALIGNED: FALSE</span>
+            </div>
+
+            <div id="card-confirmed" class="status-card">
+                <div>
+                    <div class="status-kicker">ESP32-S3 Visual Confirmation</div>
+                    <div id="txt-confirmed" class="status-value">UNCONFIRMED</div>
+                </div>
+                <span id="badge-confirmed" class="badge-pill">THRESHOLD ≥ 15%</span>
+            </div>
+
+            <div id="card-pump" class="status-card">
+                <div>
+                    <div class="status-kicker">Water Pump Relay (GP6)</div>
+                    <div id="txt-pump" class="status-value">STANDBY</div>
+                </div>
+                <span id="badge-pump" class="badge-pill">INACTIVE</span>
+            </div>
+        </section>
 
         <section class="mode-bar">
             <div>
@@ -462,7 +527,7 @@
                     <i class="fa-solid fa-sliders" style="color: var(--flame-primary); margin-right: 6px;"></i> Rover Operating Mode
                 </div>
                 <div id="mode-description" style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 2px;">
-                    Fire-Hunter Mode: Automatically detects flame/gas, steers toward hazard, and activates water pump.
+                    Fire-Hunter Mode: Detects fire with front array, turns 90° left to align ESP32-S3 CAM &amp; nozzle, and sprays when confirmed.
                 </div>
             </div>
 
@@ -481,30 +546,32 @@
 
         <div class="bento-grid">
 
-            <!-- LEFT: CAMERA & MANUAL DRIVE CONSOLE -->
+            <!-- LEFT: ESP32-S3 LIVE SNAPSHOT & MANUAL CONSOLE -->
             <section class="card">
                 <div class="card-head">
-                    <div class="card-title"><i class="fa-solid fa-video" style="color: var(--flame-primary);"></i> Live Optical Feed & Drive Console</div>
-                    <span id="active-mode-chip" class="chip">MODE: AUTO_FIRE</span>
+                    <div class="card-title"><i class="fa-solid fa-camera" style="color: var(--flame-primary);"></i> ESP32-S3 CAM Optical Snapshot</div>
+                    <span id="cam-status-chip" class="chip">TRIGGER: STANDBY</span>
                 </div>
 
                 <div class="viewport">
-                    <div class="viewport-empty">
+                    <div id="viewport-placeholder" class="viewport-empty">
                         <div class="radar-ring"><i class="fa-solid fa-satellite-dish"></i></div>
-                        <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700;">Awaiting Optical Uplink</div>
-                        <div style="font-size: 0.76rem; color: #94a3b8; margin-top: 4px;">Camera stream activates automatically when ESP32-CAM posts frames to /upload_frame</div>
+                        <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700;">Camera Standby (Triggered on Fire Alignment)</div>
+                        <div style="font-size: 0.76rem; color: #94a3b8; margin-top: 4px;">
+                            ESP32-S3 CAM polls /api/cam-trigger and posts JPEG frames to /api/upload-frame when fire_aligned is true
+                        </div>
                     </div>
 
-                    <img id="cam-stream" class="viewport-stream" src="/video_feed" onerror="this.style.opacity='0'" onload="this.style.opacity='1'" alt="">
+                    <img id="latest-cam-img" class="viewport-stream" alt="ESP32-S3 Fire Frame">
 
                     <div class="hud-overlay">
                         <div class="hud-row">
-                            <span class="hud-tag"><span class="rec-dot"></span> LIVE FEED</span>
-                            <span id="hud-cmd" class="hud-tag">CMD: STOP</span>
+                            <span class="hud-tag"><span class="rec-dot"></span> RIGHT NOZZLE CAM</span>
+                            <span id="hud-intensity" class="hud-tag">INTENSITY: 0.0%</span>
                         </div>
                         <div class="hud-row">
                             <span id="hud-range" class="hud-tag">RANGE: -- CM</span>
-                            <span id="hud-clock" class="hud-tag">--:--:--</span>
+                            <span id="hud-cam-time" class="hud-tag">NO FRAME</span>
                         </div>
                     </div>
                 </div>
@@ -570,41 +637,28 @@
                 </div>
             </section>
 
-            <!-- RIGHT: LIVE TELEMETRY -->
+            <!-- RIGHT: FIRE INTENSITY & PICO 2 W SENSORS -->
             <section class="card">
                 <div class="card-head">
-                    <div class="card-title"><i class="fa-solid fa-microchip" style="color: var(--cobalt);"></i> Sensor Telemetry</div>
-                    <span class="chip">700ms POLL</span>
+                    <div class="card-title"><i class="fa-solid fa-microchip" style="color: var(--cobalt);"></i> Fire Intensity &amp; Sensor Telemetry</div>
+                    <span class="chip">1.5s POLL</span>
                 </div>
 
                 <div class="telemetry-body">
-                    <div id="flame-card" class="flame-hero">
-                        <div>
-                            <div class="flame-label">5-Channel IR Flame Array</div>
-                            <div id="flame-text" class="flame-status">CLEAR</div>
-                            <div id="flame-sub" style="font-size: 0.76rem; color: var(--ink-muted);">No infrared fire signature detected</div>
+                    <div class="intensity-card">
+                        <div class="intensity-top">
+                            <div>
+                                <div class="status-kicker">Flame Core Intensity</div>
+                                <div style="font-size: 0.74rem; color: var(--ink-muted);">Confirms fire at ≥ 15.0%</div>
+                            </div>
+                            <div id="val-intensity" class="intensity-pct">0.0%</div>
                         </div>
-                        <div class="flame-badge-icon">
-                            <i id="flame-icon" class="fa-solid fa-shield-check"></i>
+                        <div class="progress-track">
+                            <div id="bar-intensity" class="progress-fill"></div>
                         </div>
                     </div>
 
                     <div class="gauge-grid">
-                        <div class="gauge-tile">
-                            <div class="gauge-title">Smoke & Gas</div>
-                            <div class="gauge-ring-wrap">
-                                <svg class="gauge-svg" viewBox="0 0 92 92">
-                                    <circle class="gauge-track" cx="46" cy="46" r="40"></circle>
-                                    <circle id="ring-gas" class="gauge-fill" cx="46" cy="46" r="40" stroke="#059669"></circle>
-                                </svg>
-                                <div class="gauge-center">
-                                    <span id="val-gas" class="gauge-num">0</span>
-                                    <span class="gauge-unit">PPM</span>
-                                </div>
-                            </div>
-                            <div class="gauge-sub">Alert &gt; 500 PPM</div>
-                        </div>
-
                         <div class="gauge-tile">
                             <div class="gauge-title">Ambient Temp</div>
                             <div class="gauge-ring-wrap">
@@ -617,37 +671,36 @@
                                     <span class="gauge-unit">CELSIUS</span>
                                 </div>
                             </div>
-                            <div class="gauge-sub">DHT11 Thermal</div>
+                            <div class="gauge-sub">DHT11 (GP14)</div>
                         </div>
 
                         <div class="gauge-tile">
-                            <div class="gauge-title">Humidity</div>
+                            <div class="gauge-title">Smoke ADC</div>
                             <div class="gauge-ring-wrap">
                                 <svg class="gauge-svg" viewBox="0 0 92 92">
                                     <circle class="gauge-track" cx="46" cy="46" r="40"></circle>
-                                    <circle id="ring-hum" class="gauge-fill" cx="46" cy="46" r="40" stroke="#0ea5e9"></circle>
+                                    <circle id="ring-smoke" class="gauge-fill" cx="46" cy="46" r="40" stroke="#059669"></circle>
                                 </svg>
                                 <div class="gauge-center">
-                                    <span id="val-hum" class="gauge-num">0%</span>
-                                    <span class="gauge-unit">REL RH</span>
+                                    <span id="val-smoke" class="gauge-num">0</span>
+                                    <span class="gauge-unit">ADC RAW</span>
                                 </div>
                             </div>
-                            <div class="gauge-sub">Moisture Level</div>
+                            <div class="gauge-sub">MQ-2 (GP26)</div>
                         </div>
+                    </div>
 
-                        <div class="gauge-tile">
-                            <div class="gauge-title">Forward Range</div>
-                            <div class="gauge-ring-wrap">
-                                <svg class="gauge-svg" viewBox="0 0 92 92">
-                                    <circle class="gauge-track" cx="46" cy="46" r="40"></circle>
-                                    <circle id="ring-dist" class="gauge-fill" cx="46" cy="46" r="40" stroke="#2563eb"></circle>
-                                </svg>
-                                <div class="gauge-center">
-                                    <span id="val-dist" class="gauge-num">0</span>
-                                    <span class="gauge-unit">CM</span>
-                                </div>
-                            </div>
-                            <div class="gauge-sub">HC-SR04 Sonar</div>
+                    <div class="flame-array-box">
+                        <div>
+                            <div class="gauge-title">Front IR Flame Array</div>
+                            <div class="gauge-sub">GP8 · GP5 · GP4 · GP3 · GP2</div>
+                        </div>
+                        <div class="ch-dots">
+                            <div id="ch-0" class="ch-dot">1</div>
+                            <div id="ch-1" class="ch-dot">2</div>
+                            <div id="ch-2" class="ch-dot">3</div>
+                            <div id="ch-3" class="ch-dot">4</div>
+                            <div id="ch-4" class="ch-dot">5</div>
                         </div>
                     </div>
                 </div>
@@ -667,7 +720,7 @@
                             <th>Timestamp</th>
                             <th>Trigger</th>
                             <th>Mode</th>
-                            <th>Gas (PPM)</th>
+                            <th>Smoke ADC</th>
                             <th>Temp (°C)</th>
                             <th>Range (cm)</th>
                         </tr>
@@ -691,7 +744,7 @@
         let audioCtx = null;
 
         const MODE_DESCRIPTIONS = {
-            auto_fire: "Fire-Hunter Mode: Automatically detects flame/gas, steers toward hazard, and activates water pump.",
+            auto_fire: "Fire-Hunter Mode: Detects fire with front array, turns 90° left to align ESP32-S3 CAM & nozzle, and sprays when confirmed.",
             free_roam: "Free Roam Mode: Autonomous obstacle-avoidance patrol using HC-SR04 ultrasonic sonar.",
             manual: "Manual Drive Mode: Direct D-Pad / WASD steering, nozzle servo aim, and manual water pump control."
         };
@@ -707,8 +760,6 @@
         function setMode(newMode) {
             currentMode = newMode;
             document.getElementById("mode-description").textContent = MODE_DESCRIPTIONS[newMode] || "";
-            document.getElementById("active-mode-chip").textContent = "MODE: " + newMode.toUpperCase();
-
             document.getElementById("btn-mode-auto_fire").className = "mode-btn" + (newMode === "auto_fire" ? " active-fire-mode" : "");
             document.getElementById("btn-mode-free_roam").className = "mode-btn" + (newMode === "free_roam" ? " active-roam-mode" : "");
             document.getElementById("btn-mode-manual").className = "mode-btn" + (newMode === "manual" ? " active-manual-mode" : "");
@@ -743,25 +794,20 @@
 
         function sendDrive(cmd, immediateStop = false) {
             clearTimeout(stopTimer);
-
             if (cmd === "stop") {
                 if (immediateStop) {
                     activeDriveCmd = "stop";
-                    document.getElementById("hud-cmd").textContent = "CMD: STOP";
                     postControl({ mode: "manual", manual_cmd: "stop" });
                     return;
                 }
                 stopTimer = setTimeout(() => {
                     activeDriveCmd = "stop";
-                    document.getElementById("hud-cmd").textContent = "CMD: STOP";
                     postControl({ mode: "manual", manual_cmd: "stop" });
                 }, 850);
                 return;
             }
-
             if (activeDriveCmd === cmd) return;
             activeDriveCmd = cmd;
-            document.getElementById("hud-cmd").textContent = "CMD: " + cmd.toUpperCase();
             postControl({ mode: "manual", manual_cmd: cmd });
         }
 
@@ -849,63 +895,118 @@
 
         async function pollDashboard() {
             try {
-                const res = await fetch("/get_data");
+                const res = await fetch("/api/dashboard");
                 const data = await res.json();
-                const s = data.sensors || {};
+
+                const aligned = Boolean(data.fire_aligned);
+                const confirmed = Boolean(data.fire_confirmed);
+                const intensity = Number(data.fire_intensity || 0);
+                const sprayActive = Boolean(data.spray_pump);
+                const sensors = data.sensors || {};
                 const ctrl = data.control || {};
 
-                const badge = document.getElementById("sync-badge");
-                if (s.last_updated && s.last_updated !== "Waiting for rover...") {
-                    badge.classList.add("live");
-                    badge.innerHTML = `<span class="pulse-dot"></span><span>SYNC: ${s.last_updated}</span>`;
-                    document.getElementById("hud-clock").textContent = s.last_updated;
+                // 1. Sync Badge
+                const syncBadge = document.getElementById("sync-badge");
+                if (data.last_pico_sync && data.last_pico_sync !== "Waiting for rover...") {
+                    syncBadge.classList.add("live");
+                    syncBadge.innerHTML = `<span class="pulse-dot"></span><span>SYNC: ${data.last_pico_sync}</span>`;
                 }
 
-                const gas = Number(s.gas || 0);
-                const temp = Number(s.temperature || 0);
-                const hum = Number(s.humidity || 0);
-                const dist = Number(s.distance || 0);
-
-                document.getElementById("val-gas").textContent = gas;
-                document.getElementById("val-temp").textContent = Math.round(temp) + "°";
-                document.getElementById("val-hum").textContent = Math.round(hum) + "%";
-                document.getElementById("val-dist").textContent = dist.toFixed(1);
-                document.getElementById("hud-range").textContent = `RANGE: ${dist.toFixed(1)} CM`;
-
-                setGauge("ring-gas", gas, 1000, gas >= 500 ? "#dc2626" : "#059669");
-                setGauge("ring-temp", temp, 60, "#f97316");
-                setGauge("ring-hum", hum, 100, "#0ea5e9");
-                setGauge("ring-dist", Math.min(dist, 150), 150, dist > 0 && dist < 20 ? "#dc2626" : "#2563eb");
-
-                const flameHero = document.getElementById("flame-card");
-                const banner = document.getElementById("danger-banner");
-                const isHazard = Boolean(s.flame) || gas >= 500;
-
-                if (s.flame) {
-                    flameHero.classList.add("active-fire");
-                    document.getElementById("flame-text").textContent = "FIRE DETECTED";
-                    document.getElementById("flame-sub").textContent = "Infrared flame signature active";
-                    document.getElementById("flame-icon").className = "fa-solid fa-fire";
+                // 2. Rover Alignment Card
+                const cardAligned = document.getElementById("card-aligned");
+                const txtAligned = document.getElementById("txt-aligned");
+                const badgeAligned = document.getElementById("badge-aligned");
+                if (aligned) {
+                    cardAligned.classList.add("state-aligned");
+                    txtAligned.textContent = "ALIGNED (90° LEFT)";
+                    badgeAligned.className = "badge-pill warn";
+                    badgeAligned.textContent = "ALIGNED: TRUE";
+                    document.getElementById("cam-status-chip").textContent = "TRIGGER: CAPTURING";
                 } else {
-                    flameHero.classList.remove("active-fire");
-                    document.getElementById("flame-text").textContent = "CLEAR";
-                    document.getElementById("flame-sub").textContent = "No infrared fire signature detected";
-                    document.getElementById("flame-icon").className = "fa-solid fa-shield-check";
+                    cardAligned.classList.remove("state-aligned");
+                    txtAligned.textContent = "SCANNING";
+                    badgeAligned.className = "badge-pill";
+                    badgeAligned.textContent = "ALIGNED: FALSE";
+                    document.getElementById("cam-status-chip").textContent = "TRIGGER: STANDBY";
                 }
 
-                if (isHazard) {
+                // 3. Visual Flame Confirmed Card
+                const cardConfirmed = document.getElementById("card-confirmed");
+                const txtConfirmed = document.getElementById("txt-confirmed");
+                const badgeConfirmed = document.getElementById("badge-confirmed");
+                const banner = document.getElementById("danger-banner");
+                if (confirmed) {
+                    cardConfirmed.classList.add("state-confirmed");
+                    txtConfirmed.textContent = "FLAME CONFIRMED";
+                    badgeConfirmed.className = "badge-pill danger";
+                    badgeConfirmed.textContent = `CONFIRMED (${intensity.toFixed(1)}%)`;
                     document.body.classList.add("hazard-mode");
                     banner.style.display = "flex";
                     playBeep();
                 } else {
+                    cardConfirmed.classList.remove("state-confirmed");
+                    txtConfirmed.textContent = "UNCONFIRMED";
+                    badgeConfirmed.className = "badge-pill";
+                    badgeConfirmed.textContent = "THRESHOLD ≥ 15%";
                     document.body.classList.remove("hazard-mode");
                     banner.style.display = "none";
+                }
+
+                // 4. Water Pump Spray Status Card
+                const cardPump = document.getElementById("card-pump");
+                const txtPump = document.getElementById("txt-pump");
+                const badgePump = document.getElementById("badge-pump");
+                if (sprayActive || isPumpOn) {
+                    cardPump.classList.add("state-spraying");
+                    txtPump.textContent = "SPRAYING WATER";
+                    badgePump.className = "badge-pill active-spray";
+                    badgePump.textContent = "ACTIVE";
+                } else {
+                    cardPump.classList.remove("state-spraying");
+                    txtPump.textContent = "STANDBY";
+                    badgePump.className = "badge-pill";
+                    badgePump.textContent = "INACTIVE";
+                }
+
+                // 5. Live Camera Snapshot Feed (latest_image)
+                const imgEl = document.getElementById("latest-cam-img");
+                const placeholderEl = document.getElementById("viewport-placeholder");
+                if (data.latest_image) {
+                    imgEl.src = data.latest_image;
+                    imgEl.style.display = "block";
+                    placeholderEl.style.display = "none";
+                    document.getElementById("hud-cam-time").textContent = data.last_cam_upload ? `FRAME: ${data.last_cam_upload}` : "LIVE FRAME";
+                }
+
+                // 6. Fire Intensity Bar & HUD
+                document.getElementById("val-intensity").textContent = `${intensity.toFixed(1)}%`;
+                document.getElementById("bar-intensity").style.width = `${Math.min(100, intensity)}%`;
+                document.getElementById("hud-intensity").textContent = `INTENSITY: ${intensity.toFixed(1)}%`;
+
+                // 7. Sensor Telemetry (temp_c, smoke_adc, distance_cm, flame_channels)
+                const tempC = Number(sensors.temp_c || 0);
+                const smokeAdc = Number(sensors.smoke_adc || 0);
+                const distCm = Number(sensors.distance_cm || 0);
+                const channels = Array.isArray(sensors.flame_channels) ? sensors.flame_channels : [0, 0, 0, 0, 0];
+
+                document.getElementById("val-temp").textContent = `${Math.round(tempC)}°`;
+                document.getElementById("val-smoke").textContent = smokeAdc;
+                document.getElementById("hud-range").textContent = `RANGE: ${distCm.toFixed(1)} CM`;
+
+                setGauge("ring-temp", tempC, 60, tempC >= 38 ? "#dc2626" : "#f97316");
+                setGauge("ring-smoke", smokeAdc, 65535, smokeAdc >= 28000 ? "#dc2626" : "#059669");
+
+                for (let i = 0; i < 5; i++) {
+                    const dot = document.getElementById(`ch-${i}`);
+                    if (channels[i]) dot.classList.add("active");
+                    else dot.classList.remove("active");
                 }
 
                 if (ctrl.mode && ctrl.mode !== currentMode) {
                     setMode(ctrl.mode);
                 }
 
+                // 8. Incident History Table
                 const tbody = document.getElementById("history-body");
                 const hist = data.history || [];
                 if (hist.length === 0) {
@@ -923,11 +1024,11 @@
                     `).join("");
                 }
             } catch (err) {
-                console.error("Poll error:", err);
+                console.error("Dashboard poll error:", err);
             }
         }
 
-        setInterval(pollDashboard, 750);
+        setInterval(pollDashboard, 1500);
         pollDashboard();
     </script>
 </body>
