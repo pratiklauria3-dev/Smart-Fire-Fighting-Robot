@@ -16,7 +16,6 @@ IST = timezone(timedelta(hours=5, minutes=30))
 # Telegram Bot Credentials (set in Render Environment Variables or replace defaults)
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "YOUR_TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "YOUR_TELEGRAM_CHAT_ID")
-TELEGRAM_COOLDOWN_SEC = 15.0
 
 # Shared Wi-Fi Bridge State (Pico 2 W <-> Render <-> ESP32-S3 CAM)
 bridge_state = {
@@ -34,18 +33,17 @@ bridge_state = {
     "last_cam_upload": None
 }
 
-# Operating mode & manual override state
+# Operating mode & manual override state (servo removed)
 control_state = {
     "mode": "auto_fire",
     "manual_cmd": "stop",
-    "pump_manual": False,
-    "servo_angle": 90
+    "pump_manual": False
 }
 
-# Incident history log
+# Incident history log & single-dispatch Telegram latch
 incident_history = []
 last_incident_ts = 0.0
-last_telegram_ts = 0.0
+telegram_alert_sent = False
 latest_frame = None
 
 
@@ -136,8 +134,8 @@ def trigger_telegram_alert(trigger, snapshot):
     threading.Thread(target=_send_telegram_worker, args=(msg, snapshot), daemon=True).start()
 
 
-def log_incident(trigger):
-    global last_incident_ts, last_telegram_ts
+def log_incident(trigger, send_telegram=True):
+    global last_incident_ts, telegram_alert_sent
     now_ts = time.time()
     s = bridge_state["sensors"]
 
@@ -153,8 +151,9 @@ def log_incident(trigger):
         })
         del incident_history[50:]
 
-    if now_ts - last_telegram_ts >= TELEGRAM_COOLDOWN_SEC:
-        last_telegram_ts = now_ts
+    # Dispatch Telegram message ONLY ONCE per fire event until fire clears
+    if send_telegram and not telegram_alert_sent:
+        telegram_alert_sent = True
         trigger_telegram_alert(trigger, latest_frame)
 
 
@@ -168,6 +167,7 @@ def index():
 # ==============================================================================
 @app.route("/api/pico-sync", methods=["POST"])
 def api_pico_sync():
+    global telegram_alert_sent
     data = request.get_json(silent=True) or {}
 
     aligned = bool(data.get("fire_aligned", False))
@@ -183,8 +183,10 @@ def api_pico_sync():
     if not aligned:
         bridge_state["fire_confirmed"] = False
         bridge_state["fire_intensity"] = 0.0
+        # Re-arm Telegram alert only after the active fire incident has cleared
+        telegram_alert_sent = False
     else:
-        log_incident("FRONT IR ALIGNED")
+        log_incident("FRONT IR ALIGNED", send_telegram=True)
 
     spray_pump = bool(bridge_state["fire_aligned"] and bridge_state["fire_confirmed"])
 
@@ -193,8 +195,7 @@ def api_pico_sync():
         "intensity": bridge_state["fire_intensity"],
         "mode": control_state["mode"],
         "manual_cmd": control_state["manual_cmd"],
-        "pump_manual": control_state["pump_manual"],
-        "servo_angle": control_state["servo_angle"]
+        "pump_manual": control_state["pump_manual"]
     })
 
 
@@ -232,7 +233,8 @@ def api_upload_frame():
     bridge_state["last_cam_upload"] = now_ist().strftime("%H:%M:%S")
 
     if confirmed:
-        log_incident(f"CAM CONFIRMED ({intensity:.1f}%)")
+        # Will send Telegram only if not already sent for this fire event
+        log_incident(f"CAM CONFIRMED ({intensity:.1f}%)", send_telegram=True)
 
     return jsonify({
         "fire_confirmed": confirmed,
@@ -278,12 +280,6 @@ def set_control():
 
     if "pump_manual" in data:
         control_state["pump_manual"] = bool(data["pump_manual"])
-
-    if "servo_angle" in data:
-        try:
-            control_state["servo_angle"] = max(20, min(160, int(data["servo_angle"])))
-        except (ValueError, TypeError):
-            pass
 
     return jsonify({"status": "ok", "control": control_state})
 
