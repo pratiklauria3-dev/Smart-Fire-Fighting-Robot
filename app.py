@@ -13,9 +13,13 @@ app = Flask(__name__)
 # Indian Standard Time (UTC+5:30)
 IST = timezone(timedelta(hours=5, minutes=30))
 
-# Telegram Bot Credentials (set in Render Environment Variables or replace defaults)
+# Telegram Bot Credentials
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "YOUR_TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "YOUR_TELEGRAM_CHAT_ID")
+
+# Hazard Thresholds (must match Pico 2 W)
+SMOKE_ADC_THRESHOLD = 28000
+TEMP_ALERT_C = 38.0
 
 # Shared Wi-Fi Bridge State (Pico 2 W <-> Render <-> ESP32-S3 CAM)
 bridge_state = {
@@ -51,11 +55,16 @@ def now_ist():
     return datetime.now(IST)
 
 
+def is_hazard_active():
+    s = bridge_state["sensors"]
+    channels = s.get("flame_channels") or []
+    ir_active = any(int(c) == 1 for c in channels)
+    smoke_high = int(s.get("smoke_adc", 0)) > SMOKE_ADC_THRESHOLD
+    temp_high = float(s.get("temp_c", 0.0)) > TEMP_ALERT_C
+    return bool(bridge_state["fire_aligned"] or ir_active or smoke_high or temp_high)
+
+
 def compute_fire_intensity(jpeg_bytes):
-    """
-    Analyze JPEG frame for warm flame core pixels:
-    R > 200, G > 100, B < 140, R > G > B, scaled by 5x and capped at 100.0%.
-    """
     img = Image.open(io.BytesIO(jpeg_bytes)).convert("RGB")
     sample = img.resize((160, 120))
     pixels = list(sample.getdata())
@@ -151,7 +160,6 @@ def log_incident(trigger, send_telegram=True):
         })
         del incident_history[50:]
 
-    # Dispatch Telegram message ONLY ONCE per fire event until fire clears
     if send_telegram and not telegram_alert_sent:
         telegram_alert_sent = True
         trigger_telegram_alert(trigger, latest_frame)
@@ -162,17 +170,10 @@ def index():
     return render_template("index.html")
 
 
-# ==============================================================================
-# 1. POST /api/pico-sync (Called by Raspberry Pi Pico 2 W)
-# ==============================================================================
 @app.route("/api/pico-sync", methods=["POST"])
 def api_pico_sync():
     global telegram_alert_sent
     data = request.get_json(silent=True) or {}
-
-    aligned = bool(data.get("fire_aligned", False))
-    bridge_state["fire_aligned"] = aligned
-    bridge_state["last_pico_sync"] = now_ist().strftime("%H:%M:%S")
 
     incoming_sensors = data.get("sensors")
     if isinstance(incoming_sensors, dict):
@@ -180,13 +181,22 @@ def api_pico_sync():
             if key in incoming_sensors:
                 bridge_state["sensors"][key] = incoming_sensors[key]
 
+    aligned = bool(data.get("fire_aligned", False)) or is_hazard_active()
+    bridge_state["fire_aligned"] = aligned
+    bridge_state["last_pico_sync"] = now_ist().strftime("%H:%M:%S")
+
     if not aligned:
         bridge_state["fire_confirmed"] = False
         bridge_state["fire_intensity"] = 0.0
-        # Re-arm Telegram alert only after the active fire incident has cleared
         telegram_alert_sent = False
     else:
-        log_incident("FRONT IR ALIGNED", send_telegram=True)
+        s = bridge_state["sensors"]
+        if int(s.get("smoke_adc", 0)) > SMOKE_ADC_THRESHOLD:
+            log_incident(f"MQ-2 SMOKE ({s.get('smoke_adc')})", send_telegram=True)
+        elif float(s.get("temp_c", 0.0)) > TEMP_ALERT_C:
+            log_incident(f"HIGH TEMP ({s.get('temp_c')}°C)", send_telegram=True)
+        else:
+            log_incident("FLAME SENSOR ALIGNED", send_telegram=True)
 
     spray_pump = bool(bridge_state["fire_aligned"] and bridge_state["fire_confirmed"])
 
@@ -199,19 +209,13 @@ def api_pico_sync():
     })
 
 
-# ==============================================================================
-# 2. GET /api/cam-trigger (Polled every ~800ms by ESP32-S3 CAM)
-# ==============================================================================
 @app.route("/api/cam-trigger", methods=["GET"])
 def api_cam_trigger():
     return jsonify({
-        "capture": bool(bridge_state["fire_aligned"])
+        "capture": is_hazard_active()
     })
 
 
-# ==============================================================================
-# 3. POST /api/upload-frame (Called every 2.5s by ESP32-S3 CAM when capture==true)
-# ==============================================================================
 @app.route("/api/upload-frame", methods=["POST"])
 def api_upload_frame():
     global latest_frame
@@ -233,7 +237,6 @@ def api_upload_frame():
     bridge_state["last_cam_upload"] = now_ist().strftime("%H:%M:%S")
 
     if confirmed:
-        # Will send Telegram only if not already sent for this fire event
         log_incident(f"CAM CONFIRMED ({intensity:.1f}%)", send_telegram=True)
 
     return jsonify({
@@ -242,14 +245,12 @@ def api_upload_frame():
     })
 
 
-# ==============================================================================
-# 4. GET /api/dashboard (Polled every 1.5s by frontend UI)
-# ==============================================================================
 @app.route("/api/dashboard", methods=["GET"])
 def api_dashboard():
-    spray_pump = bool(bridge_state["fire_aligned"] and bridge_state["fire_confirmed"])
+    active = is_hazard_active()
+    spray_pump = bool(active and bridge_state["fire_confirmed"])
     return jsonify({
-        "fire_aligned": bridge_state["fire_aligned"],
+        "fire_aligned": active,
         "fire_confirmed": bridge_state["fire_confirmed"],
         "fire_intensity": bridge_state["fire_intensity"],
         "spray_pump": spray_pump,
@@ -262,9 +263,6 @@ def api_dashboard():
     })
 
 
-# ==============================================================================
-# MANUAL / MODE CONTROLS & LEGACY COMPATIBILITY ROUTES
-# ==============================================================================
 @app.route("/set_control", methods=["POST"])
 def set_control():
     data = request.get_json(silent=True) or {}
