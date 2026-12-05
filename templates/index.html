@@ -111,7 +111,6 @@
             box-shadow: 0 14px 30px -6px rgba(220, 38, 38, 0.45);
         }
 
-        /* TOP 3 BRIDGE STATUS CARDS */
         .status-strip {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -326,35 +325,17 @@
             flex-direction: column;
             gap: 0.9rem;
             flex: 1;
-            min-width: 240px;
-            max-width: 360px;
+            min-width: 220px;
+            max-width: 340px;
         }
-
-        .slider-row {
-            background: #ffffff;
-            border: 1px solid #bfdbfe;
-            border-radius: 14px;
-            padding: 0.8rem 1rem;
-        }
-
-        .slider-head {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: #1e3a8a;
-            margin-bottom: 0.55rem;
-        }
-
-        .slider-row input[type="range"] { width: 100%; height: 28px; accent-color: #2563eb; cursor: pointer; touch-action: pan-x; }
 
         .pump-btn {
             border: none;
             border-radius: 14px;
-            padding: 0.95rem 1.2rem;
+            padding: 1.05rem 1.25rem;
             font-family: 'Space Grotesk', sans-serif;
             font-weight: 700;
-            font-size: 0.92rem;
+            font-size: 0.95rem;
             cursor: pointer;
             background: #0284c7;
             color: #fff;
@@ -362,9 +343,10 @@
             align-items: center;
             justify-content: center;
             gap: 0.55rem;
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
         }
 
-        .pump-btn.spraying { background: #dc2626; }
+        .pump-btn.spraying { background: #dc2626; box-shadow: 0 6px 16px rgba(220, 38, 38, 0.3); }
 
         .telemetry-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 1rem; }
 
@@ -527,7 +509,7 @@
                     <i class="fa-solid fa-sliders" style="color: var(--flame-primary); margin-right: 6px;"></i> Rover Operating Mode
                 </div>
                 <div id="mode-description" style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 2px;">
-                    Fire-Hunter Mode: Detects fire with front array, turns 90° left to align ESP32-S3 CAM &amp; nozzle, and sprays when confirmed.
+                    Fire-Hunter Mode: Stops on flame detection, turns to align right-side ESP32-S3 CAM &amp; nozzle, and sprays when confirmed.
                 </div>
             </div>
 
@@ -576,7 +558,7 @@
                     </div>
                 </div>
 
-                <!-- MANUAL CONSOLE (Mobile & Desktop Touch-Safe) -->
+                <!-- MANUAL CONSOLE (Servo Removed) -->
                 <div id="manual-console" class="manual-console" oncontextmenu="return false;">
                     <div>
                         <div style="font-size: 0.7rem; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; text-align: center;">
@@ -622,14 +604,6 @@
                     </div>
 
                     <div class="actuator-controls">
-                        <div class="slider-row">
-                            <div class="slider-head">
-                                <span>Nozzle Servo Angle (GP7)</span>
-                                <span id="servo-val-label">90°</span>
-                            </div>
-                            <input id="servo-slider" type="range" min="20" max="160" value="90" oninput="updateServoLabel(this.value)" onchange="sendServo(this.value)">
-                        </div>
-
                         <button id="btn-pump" class="pump-btn" onclick="togglePump()">
                             <i class="fa-solid fa-faucet-drip"></i> <span id="pump-btn-text">Water Pump: OFF</span>
                         </button>
@@ -693,7 +667,7 @@
                     <div class="flame-array-box">
                         <div>
                             <div class="gauge-title">Front IR Flame Array</div>
-                            <div class="gauge-sub">GP8 · GP5 · GP4 · GP3 · GP2</div>
+                            <div class="gauge-sub">GP2 · GP3 · GP4 · GP5 · GP8</div>
                         </div>
                         <div class="ch-dots">
                             <div id="ch-0" class="ch-dot">1</div>
@@ -744,9 +718,9 @@
         let audioCtx = null;
 
         const MODE_DESCRIPTIONS = {
-            auto_fire: "Fire-Hunter Mode: Detects fire with front array, turns 90° left to align ESP32-S3 CAM & nozzle, and sprays when confirmed.",
+            auto_fire: "Fire-Hunter Mode: Stops on flame detection, turns to align right-side ESP32-S3 CAM & nozzle, and sprays when confirmed.",
             free_roam: "Free Roam Mode: Autonomous obstacle-avoidance patrol using HC-SR04 ultrasonic sonar.",
-            manual: "Manual Drive Mode: Direct D-Pad / WASD steering, nozzle servo aim, and manual water pump control."
+            manual: "Manual Drive Mode: Direct D-Pad / WASD steering and manual water pump control."
         };
 
         function postControl(payload) {
@@ -830,14 +804,6 @@
             }
         }
 
-        function updateServoLabel(val) {
-            document.getElementById("servo-val-label").textContent = val + "°";
-        }
-
-        function sendServo(val) {
-            postControl({ mode: "manual", servo_angle: parseInt(val, 10) });
-        }
-
         function clearHistory() {
             fetch("/clear_history", { method: "POST" }).then(() => pollDashboard());
         }
@@ -905,14 +871,12 @@
                 const sensors = data.sensors || {};
                 const ctrl = data.control || {};
 
-                // 1. Sync Badge
                 const syncBadge = document.getElementById("sync-badge");
                 if (data.last_pico_sync && data.last_pico_sync !== "Waiting for rover...") {
                     syncBadge.classList.add("live");
                     syncBadge.innerHTML = `<span class="pulse-dot"></span><span>SYNC: ${data.last_pico_sync}</span>`;
                 }
 
-                // 2. Rover Alignment Card
                 const cardAligned = document.getElementById("card-aligned");
                 const txtAligned = document.getElementById("txt-aligned");
                 const badgeAligned = document.getElementById("badge-aligned");
@@ -930,7 +894,6 @@
                     document.getElementById("cam-status-chip").textContent = "TRIGGER: STANDBY";
                 }
 
-                // 3. Visual Flame Confirmed Card
                 const cardConfirmed = document.getElementById("card-confirmed");
                 const txtConfirmed = document.getElementById("txt-confirmed");
                 const badgeConfirmed = document.getElementById("badge-confirmed");
@@ -952,7 +915,6 @@
                     banner.style.display = "none";
                 }
 
-                // 4. Water Pump Spray Status Card
                 const cardPump = document.getElementById("card-pump");
                 const txtPump = document.getElementById("txt-pump");
                 const badgePump = document.getElementById("badge-pump");
@@ -968,7 +930,6 @@
                     badgePump.textContent = "INACTIVE";
                 }
 
-                // 5. Live Camera Snapshot Feed (latest_image)
                 const imgEl = document.getElementById("latest-cam-img");
                 const placeholderEl = document.getElementById("viewport-placeholder");
                 if (data.latest_image) {
@@ -978,12 +939,10 @@
                     document.getElementById("hud-cam-time").textContent = data.last_cam_upload ? `FRAME: ${data.last_cam_upload}` : "LIVE FRAME";
                 }
 
-                // 6. Fire Intensity Bar & HUD
                 document.getElementById("val-intensity").textContent = `${intensity.toFixed(1)}%`;
                 document.getElementById("bar-intensity").style.width = `${Math.min(100, intensity)}%`;
                 document.getElementById("hud-intensity").textContent = `INTENSITY: ${intensity.toFixed(1)}%`;
 
-                // 7. Sensor Telemetry (temp_c, smoke_adc, distance_cm, flame_channels)
                 const tempC = Number(sensors.temp_c || 0);
                 const smokeAdc = Number(sensors.smoke_adc || 0);
                 const distCm = Number(sensors.distance_cm || 0);
@@ -1006,7 +965,6 @@
                     setMode(ctrl.mode);
                 }
 
-                // 8. Incident History Table
                 const tbody = document.getElementById("history-body");
                 const hist = data.history || [];
                 if (hist.length === 0) {
